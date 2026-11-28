@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bandpass,
+  correctSubHarmonic,
   estimateHeartRate,
   frameStats,
   hrLabel,
@@ -86,6 +87,63 @@ describe("estimateHeartRate", () => {
   it("too short a recording is weak", () => {
     expect(estimateHeartRate(pulse(80, 6), FPS).issue).toBe("weak");
     expect(estimateHeartRate(pulse(80), 0).issue).toBe("weak");
+  });
+});
+
+describe("sub-harmonic and low-rate handling", () => {
+  // a spectrum with lines at given bins (bin width 0.01 Hz)
+  const spectrum = (lines: Record<number, number>) => (k: number) => lines[k] ?? 0;
+
+  it("moves a slow peak to its much stronger-than-noise 2nd harmonic", () => {
+    const pw = spectrum({ 80: 10, 160: 6 }); // 0.8 Hz (48 bpm) and 1.6 Hz (96 bpm)
+    expect(correctSubHarmonic(pw, 80, 1, 400, 0.01)).toBe(160);
+  });
+
+  it("keeps a slow peak whose 2nd harmonic is weak", () => {
+    expect(correctSubHarmonic(spectrum({ 80: 10, 160: 2 }), 80, 1, 400, 0.01)).toBe(80);
+  });
+
+  it("never doubles a normal resting rate", () => {
+    expect(correctSubHarmonic(spectrum({ 120: 10, 240: 9 }), 120, 1, 400, 0.01)).toBe(120);
+  });
+
+  it("does not report a rate below 55 bpm from a weak signal", () => {
+    const e = estimateHeartRate(pulse(48, 25, 1.5, 5), FPS);
+    expect(e.bpm === 0 || e.quality >= 0.9).toBe(true);
+  });
+
+  it("reports a clean slow pulse", () => {
+    const e = estimateHeartRate(pulse(50, 25, 0.05, 2), FPS);
+    expect(Math.abs(e.bpm - 50)).toBeLessThan(2);
+  });
+});
+
+describe("sub-window fusion", () => {
+  it("uses the clean part of a long recording that ends in noise", () => {
+    const x = pulse(78, 28, 0.1, 4);
+    const r = rng(9);
+    for (let i = 19 * FPS; i < x.length; i++) x[i] = 200 + r() * 3; // last 9 s: finger slipped, pulse lost
+    const e = estimateHeartRate(x, FPS);
+    expect(e.issue).toBeNull();
+    expect(Math.abs(e.bpm - 78)).toBeLessThan(4);
+  });
+
+  it("follows a rate that drifts during the recording", () => {
+    const n = 28 * FPS;
+    const x = Float32Array.from({ length: n }, (_, i) => {
+      const t = i / FPS;
+      const phase = 2 * Math.PI * (1.1 * t + (0.1 / (2 * 28)) * t * t); // 66 -> 72 bpm
+      return 200 + Math.sin(phase) + 0.3 * Math.sin(2 * phase + 0.6);
+    });
+    const e = estimateHeartRate(x, FPS);
+    expect(e.issue).toBeNull();
+    expect(Math.abs(e.bpm - 69)).toBeLessThan(5);
+  });
+
+  it("a short recording is not fused and still works", () => {
+    const e = estimateHeartRate(pulse(72, 15, 0.2, 6), FPS);
+    expect(e.issue).toBeNull();
+    expect(Math.abs(e.bpm - 72)).toBeLessThan(3);
   });
 });
 

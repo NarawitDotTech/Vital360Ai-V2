@@ -9,11 +9,27 @@ export const HR_MIN_QUALITY = 0.3;
 /** Minimum usable recording, seconds (after the settling period is dropped). */
 const MIN_SECONDS = 10;
 /** The first seconds after the lens is covered (auto exposure, finger pressure) are discarded. */
-const SETTLE_SECONDS = 2;
+const SETTLE_SECONDS = 4;
 /** Fraction of frames that must show a finger over the lens. */
 export const FINGER_MIN_COVERAGE = 0.8;
 /** Fraction of 1 s windows with a burst far above the typical pulse amplitude => "motion". */
 export const MOTION_MAX_FRACTION = 0.15;
+/** Recordings at least this long (after the settling drop) are also analysed in overlapping sub-windows and fused. */
+const FUSE_MIN_SECONDS = 12;
+/** Sub-window length and hop, seconds. */
+const SUB_SECONDS = 10;
+const SUB_MIN_SECONDS = 8;
+const SUB_HOP_SECONDS = 2.5;
+/** Share of sub-windows that must agree on one rate for the fused estimate to count. */
+const FUSE_MIN_SHARE = 0.4;
+/** Sub-window rates within this many bpm of the median count as agreeing. */
+const FUSE_TOL_BPM = 8;
+/** A fundamental below this rate whose 2nd harmonic is at least HARMONIC_RATIO as strong is a mis-assigned sub-harmonic. */
+const SUBHARMONIC_BELOW_HZ = 0.95;
+const HARMONIC_RATIO = 0.5;
+/** Slow-drift residue piles up at the bottom of the band; a rate below LOW_RATE_BPM is only believed at LOW_RATE_QUALITY or better. */
+export const LOW_RATE_BPM = 55;
+export const LOW_RATE_QUALITY = 0.9;
 
 export type HrIssue = "noFinger" | "motion" | "weak";
 
@@ -128,6 +144,26 @@ export function bandpass(signal: ArrayLike<number>, fs: number, lo = HR_BAND_HZ[
   return out;
 }
 
+/** Peak bin of the strongest line within +-3 bins of `k` (0 outside the band). */
+function localMax(pw: (k: number) => number, k: number, lo: number, hi: number): number {
+  let m = 0;
+  let at = k;
+  for (let j = Math.max(lo, k - 3); j <= Math.min(hi, k + 3); j++) {
+    if (pw(j) > m) {
+      m = pw(j);
+      at = j;
+    }
+  }
+  return m > 0 ? at : -1;
+}
+
+/** Low-frequency noise or a strong 2nd harmonic can win the spectrum: if the peak is a slow rate and the line at twice its frequency is nearly as strong, the pulse is at 2f. */
+export function correctSubHarmonic(pw: (k: number) => number, peak: number, lo: number, hi: number, binHz: number): number {
+  if (peak * binHz >= SUBHARMONIC_BELOW_HZ) return peak;
+  const k2 = localMax(pw, 2 * peak, lo, hi);
+  return k2 > 0 && pw(k2) >= HARMONIC_RATIO * pw(peak) ? k2 : peak;
+}
+
 interface Spectrum {
   hz: number;
   quality: number;
@@ -151,6 +187,7 @@ function spectralPeak(x: Float64Array, fs: number): Spectrum | null {
     if (pw(k) > pw(peak)) peak = k;
   }
   if (total <= 1e-18) return null;
+  peak = correctSubHarmonic(pw, peak, lo, hi, binHz);
   let delta = 0;
   if (peak > lo && peak < hi) {
     const a = Math.log(Math.sqrt(pw(peak - 1)) + 1e-30);
@@ -225,9 +262,48 @@ export function motionFraction(x: ArrayLike<number>, fs: number): number {
 
 const NONE = { bpm: 0, quality: 0, bpmFft: 0, bpmPeaks: 0, agree: false, motion: 0 } as const;
 
+interface Analysis {
+  hz: number;
+  quality: number;
+  bpmFft: number;
+  bpmPeaks: number;
+  agree: boolean;
+}
+
+/** Spectral peak + beat-interval cross-check on one band-passed segment. */
+function analyse(x: Float64Array, fs: number): Analysis | null {
+  const sp = spectralPeak(x, fs);
+  if (!sp) return null;
+  const bpmFft = sp.hz * 60;
+  const bpmPeaks = peakIntervalBpm(x, fs, sp.hz);
+  const agree = bpmPeaks > 0 && Math.abs(bpmPeaks - bpmFft) <= Math.max(5, 0.08 * bpmFft);
+  return { hz: sp.hz, quality: agree ? sp.quality : Math.min(sp.quality, 0.25), bpmFft, bpmPeaks, agree };
+}
+
+const median = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+
+/** Overlapping 10 s sub-windows: the rate most of them agree on, and the share of sub-windows behind it (0 when none). */
+function fuseSubWindows(x: Float64Array, fs: number): { bpm: number; share: number } {
+  const len = Math.round(Math.max(SUB_MIN_SECONDS, Math.min(SUB_SECONDS, 0.6 * (x.length / fs))) * fs);
+  const hop = Math.max(1, Math.round(SUB_HOP_SECONDS * fs));
+  const rates: number[] = [];
+  let total = 0;
+  for (let a = 0; a + len <= x.length; a += hop) {
+    total++;
+    const r = analyse(x.subarray(a, a + len), fs);
+    if (r && r.agree && r.quality >= HR_MIN_QUALITY) rates.push(r.bpmFft);
+  }
+  if (rates.length < 2) return { bpm: 0, share: 0 };
+  const m = median(rates);
+  const near = rates.filter((v) => Math.abs(v - m) <= FUSE_TOL_BPM);
+  return { bpm: near.reduce((s, v) => s + v, 0) / near.length, share: near.length / total };
+}
+
 /**
  * signal: per-frame mean red (uniformly sampled at fps). finger: fraction of frames that showed a fingertip (default 1 = unknown/ok).
  * Order of the gates: finger -> enough data -> motion -> spectral peak quality -> agreement with the peak-interval method.
+ * Recordings of 18 s or more are additionally fused from overlapping 10 s sub-windows, which keeps a long recording usable
+ * when only part of it is clean and when the rate drifts (a single long spectrum smears and loses SNR).
  */
 export function estimateHeartRate(signal: ArrayLike<number>, fps: number, finger = 1): HrEstimate {
   if (finger < FINGER_MIN_COVERAGE) return { ...NONE, issue: "noFinger" };
@@ -238,14 +314,30 @@ export function estimateHeartRate(signal: ArrayLike<number>, fps: number, finger
   const x = bandpass(raw, fps);
   const motion = motionFraction(x, fps);
   if (motion > MOTION_MAX_FRACTION) return { ...NONE, motion, issue: "motion" };
-  const sp = spectralPeak(x, fps);
-  if (!sp) return { ...NONE, motion, issue: "weak" };
-  const bpmFft = sp.hz * 60;
-  const bpmPeaks = peakIntervalBpm(x, fps, sp.hz);
-  const agree = bpmPeaks > 0 && Math.abs(bpmPeaks - bpmFft) <= Math.max(5, 0.08 * bpmFft);
-  const quality = agree ? sp.quality : Math.min(sp.quality, 0.25);
-  const ok = quality >= HR_MIN_QUALITY;
-  return { bpm: ok ? bpmFft : 0, quality, bpmFft, bpmPeaks, agree, motion, issue: ok ? null : "weak" };
+  const full = analyse(x, fps);
+  if (!full) return { ...NONE, motion, issue: "weak" };
+  const fused = x.length / fps >= FUSE_MIN_SECONDS ? fuseSubWindows(x, fps) : { bpm: 0, share: 0 };
+  const fusedOk = fused.share >= FUSE_MIN_SHARE;
+  const fullOk = full.quality >= HR_MIN_QUALITY;
+  let bpm = 0;
+  let quality = full.quality;
+  if (fusedOk) {
+    // the whole-window spectrum is sharper when it agrees with the sub-windows; otherwise trust the sub-windows
+    bpm = fullOk && Math.abs(full.bpmFft - fused.bpm) <= FUSE_TOL_BPM ? full.bpmFft : fused.bpm;
+    quality = Math.max(fullOk ? full.quality : 0, Math.min(1, HR_MIN_QUALITY + (fused.share - FUSE_MIN_SHARE)));
+  } else if (fullOk) {
+    bpm = full.bpmFft;
+  }
+  const ok = bpm > 0 && quality >= (bpm < LOW_RATE_BPM ? LOW_RATE_QUALITY : HR_MIN_QUALITY);
+  return {
+    bpm: ok ? bpm : 0,
+    quality,
+    bpmFft: full.bpmFft,
+    bpmPeaks: full.bpmPeaks,
+    agree: full.agree,
+    motion,
+    issue: ok ? null : "weak",
+  };
 }
 
 export type HrLabel = "low" | "normal" | "high";
