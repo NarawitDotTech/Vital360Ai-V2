@@ -20,11 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Disclaimer } from "./Disclaimer";
 import { useI18n } from "./I18nProvider";
 import { PageTitle } from "./PageTitle";
-import { ResultCard, resultSpeech } from "./ResultCard";
 import { SummaryCard } from "./SummaryCard";
-import { SpeakButton } from "./SpeakButton";
-import { UrgentGuide } from "./UrgentGuide";
-import { TrackSpotCard } from "./spots/TrackSpotCard";
 import { isMockModel } from "./MockNotice";
 
 export function ResultsView() {
@@ -82,7 +78,6 @@ export function ResultsView() {
     );
   }
 
-  const primary = fusion ?? parts[parts.length - 1];
   const shown = fusion ? [fusion, ...parts] : parts;
 
   async function save(): Promise<boolean> {
@@ -122,10 +117,15 @@ export function ResultsView() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6 text-lg">
       <PageTitle>{t.results.title}</PageTitle>
 
-      <SummaryCard parts={parts} fusion={fusion} />
+      <SummaryCard
+        parts={parts}
+        fusion={fusion}
+        onMakeReport={() => void makeReport()}
+        busy={saveState === "saving"}
+      />
 
       {fusing && (
         <Alert role="status">
@@ -133,28 +133,7 @@ export function ResultsView() {
           <AlertDescription>{t.results.combinedPending}</AlertDescription>
         </Alert>
       )}
-      {fusion && (
-        <p className="text-lg font-semibold">{t.results.combinedTitle}</p>
-      )}
-      <ResultCard p={primary} />
-      <SpeakButton text={resultSpeech(primary, t)} />
 
-      {fusion && (
-        <section className="flex flex-col gap-3" aria-labelledby="each-title">
-          <h2 id="each-title" className="text-xl font-semibold">
-            {t.results.eachTitle}
-          </h2>
-          {parts.map((p) => (
-            <ResultCard key={p.modality} p={p} headingLevel={3} />
-          ))}
-        </section>
-      )}
-
-      {parts.find((p) => p.modality === "skin") && (
-        <TrackSpotCard p={parts.find((p) => p.modality === "skin")!} />
-      )}
-
-      <UrgentGuide />
       <Disclaimer />
 
       <div className="flex flex-col gap-3">

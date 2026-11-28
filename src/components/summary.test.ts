@@ -104,4 +104,48 @@ describe("summarize", () => {
       summarize([p({ tier: "red" })], null, dictionaries.th).headline,
     ).toBe("ควรพบแพทย์โดยเร็ว");
   });
+
+  it("structured: findings, actions, red flags", () => {
+    const s = summarize(
+      [
+        p({ tier: "amber", label: "melanoma" }),
+        p({ modality: "resp", tier: "red", extras: { breathsPerMin: 28 } }),
+        p({ modality: "hr", tier: "green", extras: { heartBpm: 72 } }),
+      ],
+      null,
+      en,
+    );
+    expect(s.findings.map((f) => f.modality)).toEqual(["skin", "resp", "hr"]);
+    expect(s.findings[1].value).toBe("About 28 breaths per minute");
+    expect(s.findings[2].value).toContain("72");
+    expect(s.actions.length).toBeLessThanOrEqual(3);
+    expect(s.actions[0].kind).toBe("clinician");
+    expect(s.actions.map((a) => a.kind)).toEqual([
+      "clinician",
+      "remeasure",
+      "track",
+    ]);
+    expect(s.redFlags.length).toBeLessThanOrEqual(5);
+    expect(s.redFlags).toContain(en.summary.flags.skin);
+    expect(s.redFlags).toContain(en.summary.flags.faint);
+    expect(s.speech).toContain(en.summary.flags.chest);
+  });
+  it("structured: demo results are marked and carry no value or tracking", () => {
+    const s = summarize(
+      [p({ modelVersion: "mock-0.1", tier: "red" })],
+      null,
+      en,
+    );
+    expect(s.findings[0].demo).toBe(true);
+    expect(s.findings[0].value).toBeNull();
+    expect(s.actions).toEqual([
+      { kind: "retry", text: en.summary.actions.demoOnly },
+    ]);
+  });
+  it("structured: green skin only", () => {
+    const s = summarize([p({})], null, dictionaries.th);
+    expect(s.actions[0].kind).toBe("none");
+    expect(s.findings[0].value).toContain("70%");
+    expect(s.redFlags).not.toContain(dictionaries.th.summary.flags.cough);
+  });
 });

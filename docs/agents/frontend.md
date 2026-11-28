@@ -44,3 +44,9 @@
 - Crop thumbnail + stats go from SkinCapture to ResultsView through sessionStorage (`v360.skincrop`); "re-check" target in `v360.recheck` (1 h TTL). Tracking is opt-in (TrackSpotCard).
 - Comparison is pure (`src/capture/spot-{stats,compare}.ts`): dark share (pixels > 20 L* below the crop's 75th percentile), mean Lab dE76. Different if dark area grew >= 25% rel and >= 3 pts abs, or dE >= 10, or tier rose to amber/red.
 - Spot detail is `/spots/view/?id=` (static export has no dynamic ids). Report `/report/` is built from history + spots, printed with `window.print()`; print CSS in globals.css hides chrome. Unknown modalities render generically (`components/report.ts`).
+
+## Live camera pre-check (skin / breathing / heart rate)
+- Pure measurements: `src/capture/precheck.ts` (reuses `IMAGE_LIMITS`/`measureImage`/`luma` from quality.ts and `isFingerFrame` from inference/hr.ts; tests in `precheck.test.ts`). Hook `usePrecheck` (components/capture) samples a tiny canvas every 200 ms, an item turns amber only after 2 bad frames, stops when the stream is gone. `Precheck.tsx` = checklist (icon + word + Thai hint), polite live region for headline changes only.
+- Buttons unlock after Ready held 1 s; after 8 s without Ready a "Take anyway" text button appears; the post-capture checks still run. Ready pulses the button (`.precheck-pulse`, off under reduced motion).
+- HR `hold` range limit is 60 because the e2e fake video exaggerates the pulse to about +-22; real pulses are a few units.
+- Chromium's default fake camera keeps moving, so skin e2e uses "Take anyway"; `e2e/precheck.spec.ts` injects a still textured stream to reach Ready honestly.

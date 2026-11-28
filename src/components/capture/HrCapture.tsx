@@ -15,6 +15,8 @@ import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { CountdownRing, ScanBar } from "./Motion";
 import { PulseWave } from "./PulseWave";
+import { Precheck } from "./Precheck";
+import { usePrecheck } from "./usePrecheck";
 
 const SECONDS = 25;
 
@@ -37,6 +39,7 @@ export function HrCapture() {
   const [message, setMessage] = useState<string | null>(null);
   const [torch, setTorchOn] = useState<boolean | null>(null);
   const [finger, setFinger] = useState(false);
+  const pre = usePrecheck(videoRef, phase === "idle" ? stream : null, "hr");
 
   const stopCamera = useCallback(() => {
     abortRef.current?.abort();
@@ -176,6 +179,8 @@ export function HrCapture() {
         </Alert>
       )}
 
+      {cameraOn && phase === "idle" && <Precheck state={pre} onTakeAnyway={measure} />}
+
       {message && (
         <Alert variant="warning" role="alert" data-testid="hr-message">
           <AlertDescription className="font-medium">{message}</AlertDescription>
@@ -244,9 +249,9 @@ export function HrCapture() {
             ref={primaryRef}
             type="button"
             size="lg"
-            className="w-full"
+            className={`w-full ${pre.held && phase === "idle" ? "precheck-pulse" : ""}`}
             onClick={measure}
-            disabled={phase !== "idle"}
+            disabled={phase !== "idle" || !pre.held}
           >
             <Heart aria-hidden="true" />
             {t.hr.start}

@@ -16,6 +16,8 @@ import { setSessionResult } from "@/session/results";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { CountdownRing, ScanBar } from "./Motion";
+import { Precheck } from "./Precheck";
+import { usePrecheck } from "./usePrecheck";
 
 const SECONDS = 20;
 
@@ -38,6 +40,7 @@ export function RespCapture() {
   );
   const [left, setLeft] = useState(SECONDS);
   const [message, setMessage] = useState<string | null>(null);
+  const pre = usePrecheck(videoRef, phase === "idle" ? stream : null, "resp");
 
   const stopCamera = useCallback(() => {
     abortRef.current?.abort();
@@ -214,6 +217,8 @@ export function RespCapture() {
         </div>
       )}
 
+      {cameraOn && phase === "idle" && <Precheck state={pre} onTakeAnyway={measure} />}
+
       {message && (
         <Alert variant="warning" role="alert">
           <AlertDescription className="font-medium">{message}</AlertDescription>
@@ -271,9 +276,9 @@ export function RespCapture() {
             ref={primaryRef}
             type="button"
             size="lg"
-            className="w-full"
+            className={`w-full ${pre.held && phase === "idle" ? "precheck-pulse" : ""}`}
             onClick={measure}
-            disabled={phase !== "idle"}
+            disabled={phase !== "idle" || !pre.held}
           >
             <Video aria-hidden="true" />
             {t.resp.start}

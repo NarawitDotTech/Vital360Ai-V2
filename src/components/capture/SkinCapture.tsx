@@ -23,6 +23,8 @@ import { format } from "@/i18n";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { ScanBar } from "./Motion";
+import { Precheck } from "./Precheck";
+import { usePrecheck } from "./usePrecheck";
 
 export function SkinCapture() {
   const { locale, t } = useI18n();
@@ -40,6 +42,7 @@ export function SkinCapture() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [recheck, setRecheck] = useState(() => getRecheck());
+  const pre = usePrecheck(videoRef, busy ? null : stream, "skin");
 
   const stopCamera = useCallback(() => {
     stopStream(streamRef.current);
@@ -231,6 +234,8 @@ export function SkinCapture() {
         </div>
       )}
 
+      {cameraOn && !busy && <Precheck state={pre} onTakeAnyway={takePhoto} busy={busy} />}
+
       {message && (
         <Alert variant="warning" role="alert">
           <AlertDescription className="font-medium">{message}</AlertDescription>
@@ -254,9 +259,9 @@ export function SkinCapture() {
             ref={primaryRef}
             type="button"
             size="lg"
-            className="w-full"
+            className={`w-full ${pre.held && !busy ? "precheck-pulse" : ""}`}
             onClick={takePhoto}
-            disabled={busy}
+            disabled={busy || !pre.held}
           >
             <Camera aria-hidden="true" />
             {t.skin.takePhoto}

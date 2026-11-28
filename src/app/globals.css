@@ -203,7 +203,7 @@
 .wave > span { width: 0.3rem; height: 100%; border-radius: 9999px; background: var(--brand); transform-origin: center; animation: v-wave 1s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .v-enter, .v-pop, .v-bar, .hr-beat { animation: none !important; }
+  .v-enter, .v-pop, .v-bar, .hr-beat, .precheck-pulse { animation: none !important; }
   .guide-box::before, .hero-glow::before, .wave > span { animation: none !important; }
   .scan-bar::after { animation: none !important; width: 100%; opacity: 0.5; }
   [data-slot="button"]:active:not(:disabled), .v-press:active { transform: none; }
@@ -226,3 +226,8 @@
   .report-table thead { display: table-header-group; }
   .report-table th { background: #fff !important; }
 }
+
+/* Capture button pulses gently once the live camera pre-check says Ready */
+@keyframes v-ready { 0%, 100% { box-shadow: 0 0 0 0 rgb(11 110 114 / 0.55); } 50% { box-shadow: 0 0 0 10px rgb(11 110 114 / 0); } }
+.precheck-pulse { animation: v-ready 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .precheck-pulse { animation: none !important; } }

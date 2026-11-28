@@ -13,7 +13,7 @@ export type ImageIssue = "tooDark" | "tooBright" | "blurry";
 // stays far below it (<= 1.5) and the model is trained with blur augmentation. To be re-tuned on real phones.
 export const IMAGE_LIMITS = { dark: 40, bright: 228, blurVariance: 6 } as const;
 
-function luma(d: PixelData["data"], i: number): number {
+export function luma(d: PixelData["data"], i: number): number {
   return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 }
 

@@ -26,6 +26,7 @@ test("fingertip pulse: fake red video at 72 bpm gives 72 +-5 and a safe result s
   const bpm = Number((await card.getByTestId("hr-bpm").locator("p").first().innerText()).match(/\d+/)![0]);
   expect(Math.abs(bpm - 72)).toBeLessThanOrEqual(5);
   await expect(card).toHaveAttribute("data-tier", "green");
+  await card.getByRole("button").first().click();
   await expect(card).toContainText("60-100");
   // never a demo, always the safety boxes
   await expect(page.getByText("โมเดลสาธิต")).toHaveCount(0);

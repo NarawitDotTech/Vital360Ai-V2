@@ -82,7 +82,10 @@ test("camera: the guide box is square and the photo is analysed", async ({ page 
   await expect(box).toBeVisible();
   const b = (await box.boundingBox())!;
   expect(Math.abs(b.width - b.height)).toBeLessThan(2);
-  await page.getByRole("button", { name: "ถ่ายรูป" }).click();
+  // the fake camera video keeps moving, so the live pre-check never says Ready: after ~8 s "Take anyway" appears and the
+  // normal post-capture quality check still runs
+  await expect(page.getByRole("button", { name: "ถ่ายรูป" })).toBeDisabled();
+  await page.getByTestId("take-anyway").click({ timeout: 20_000 });
   await expect(page).toHaveURL(/\/th\/results\/$/, { timeout: 55_000 });
   await expect(page.getByTestId("result-skin")).toBeVisible();
 });

@@ -52,7 +52,7 @@ export const en: Dict = {
     point2:
       "Everything is processed on your own phone only. Photos, sounds and videos are never uploaded or sent anywhere.",
     point3:
-      "The app keeps only a summary (risk level and rough numbers) on your phone so you can see your history. It never keeps sound or video. A skin photo is kept on your phone only if you choose \"Track this spot\".",
+      'The app keeps only a summary (risk level and rough numbers) on your phone so you can see your history. It never keeps sound or video. A skin photo is kept on your phone only if you choose "Track this spot".',
     point4: 'You can delete all of it at any time from "Delete my data".',
     notMedicalTitle: "Important",
     notMedical:
@@ -183,7 +183,8 @@ export const en: Dict = {
         next: "Rest for 5 minutes, then measure again. If it is the same, see a doctor. If you have chest pain, fainting or shortness of breath, call 1669 or go to a hospital now.",
       },
       uncertain: {
-        sentence: "The pulse signal was not clear enough, so there is no result.",
+        sentence:
+          "The pulse signal was not clear enough, so there is no result.",
         next: "Try again somewhere bright. Cover both the lens and the flash, press lightly, warm your hand if it is cold, and stay still.",
       },
     },
@@ -192,6 +193,36 @@ export const en: Dict = {
         "We could not see a fingertip over the lens. Cover the back camera and the flash fully, press lightly, then try again.",
       motion:
         "There was too much movement. Rest your elbow on a table, keep your finger still, then try again.",
+    },
+  },
+  precheck: {
+    title: "Camera check",
+    ready: "Ready. You can press the button below.",
+    holdOn: "Almost ready, hold on a moment",
+    looking: "Checking the camera…",
+    okWord: "OK",
+    fixWord: "needs a fix",
+    waitHint: "The button unlocks when the camera is ready",
+    takeAnyway: "Go ahead anyway",
+    takeAnywayNote: "The result still has to pass the quality check",
+    items: {
+      light: {
+        label: "Good light",
+        dark: "Too dark. Try near a window or turn on a light",
+        bright: "Too bright. Move out of harsh sun or direct lamp light",
+      },
+      sharp: { label: "Sharp picture", fix: "Not sharp. Hold the phone steady, about 15-20 cm from the skin" },
+      still: { label: "Phone held still", fix: "Hold the phone still" },
+      spot: { label: "Spot is in the box", fix: "Put the spot you want checked inside the box, and move a little closer" },
+      steady: { label: "Phone steady", fix: "Hold the phone steady, or lean it on a stand" },
+      person: { label: "Chest is in the box", fix: "Put the chest inside the box with nothing covering it" },
+      backlight: {
+        label: "No backlight",
+        fix: "Light is behind you. Do not sit in front of a bright window; let light fall on you",
+      },
+      cover: { label: "Finger covers lens and flash", fix: "Cover the camera lens and the flash fully with your fingertip" },
+      pressure: { label: "Gentle pressure", fix: "Just rest your finger, do not press hard" },
+      hold: { label: "Finger still", fix: "Keep your finger still" },
     },
   },
   camera: {
@@ -230,6 +261,34 @@ export const en: Dict = {
     allDone: "All 3 screenings are done.",
     doCheck: "Do: {name}",
     speak: "Read the summary",
+    actionsTitle: "What to do",
+    findingsTitle: "What we found",
+    flagsTitle: "When to get help now",
+    flagsIntro:
+      "Do not wait for the app. If you have any of these, call 1669 or go to a hospital now.",
+    call: "Call 1669",
+    demoChip: "Demo only",
+    showMore: "Show details",
+    actions: {
+      red: "See a doctor within a few days.",
+      amber: "See a health worker or doctor within 1-2 weeks.",
+      green: "Nothing more to do now. Look after your health as usual.",
+      uncertain:
+        "Try again in good light or a quiet place, or ask a health worker.",
+      demoOnly:
+        "Do a real screening. Demo results say nothing about your health.",
+      remeasure: "Rest for 5 minutes, then measure again.",
+      track: "Keep tracking this spot. Photograph it again every few weeks.",
+    },
+    flags: {
+      faint: "Fainting, confusion or loss of consciousness",
+      breath: "Severe breathlessness, cannot finish a sentence",
+      chest: "Chest pain or tightness",
+      blue: "Blue lips or fingertips",
+      skin: "A spot that grows fast, bleeds, or does not heal",
+      heart: "A pounding or irregular heartbeat with dizziness",
+      cough: "Coughing up blood",
+    },
   },
   results: {
     title: "Early screening result",
@@ -479,7 +538,8 @@ export const en: Dict = {
     first: "First",
     latestPhoto: "Latest",
     photoAlt: "Photo of {name} on {date}",
-    onlyOne: "Check again in a few weeks and you will be able to see any change.",
+    onlyOne:
+      "Check again in a few weeks and you will be able to see any change.",
     recheck: "Re-check this spot",
     recheckHint:
       "Keep the same distance and similar light. The result is added to the timeline.",
@@ -503,7 +563,8 @@ export const en: Dict = {
       reasonGrowth: "The dark area looks larger",
       reasonColour: "The overall colour changed noticeably",
       reasonTier: "The screening level rose to amber or red",
-      labelChanged: "The system's closest match changed since the previous check",
+      labelChanged:
+        "The system's closest match changed since the previous check",
       caveat:
         "Distance and light affect this comparison. Keep the same distance, similar light, and the spot in the middle of the box.",
       title: "Has it changed?",
@@ -555,8 +616,7 @@ export const en: Dict = {
     photoLatest: "Latest photo",
     notesTitle: "Notes (doctor / patient)",
     screeningOnly: "Screening only, not a diagnosis.",
-    footer:
-      "Made by Vitals 360 AI on the user's phone. Nothing was uploaded.",
+    footer: "Made by Vitals 360 AI on the user's phone. Nothing was uploaded.",
   },
   notFound: {
     title: "Page not found",
