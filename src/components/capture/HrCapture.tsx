@@ -14,7 +14,7 @@ import { setSessionResult } from "@/session/results";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { CountdownRing, ScanBar } from "./Motion";
-import { PulseWave } from "./PulseWave";
+import { PulseWave, waveSteady } from "./PulseWave";
 import { Precheck } from "./Precheck";
 import { usePrecheck } from "./usePrecheck";
 
@@ -40,6 +40,42 @@ export function HrCapture() {
   const [torch, setTorchOn] = useState<boolean | null>(null);
   const [finger, setFinger] = useState(false);
   const pre = usePrecheck(videoRef, phase === "idle" ? stream : null, "hr");
+  const [steady, setSteady] = useState(false);
+
+  // Before "start": stream the live pulse graph so the user can see when the finger is placed well.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !stream || phase !== "idle") return;
+    const ac = new AbortController();
+    let frames = 0;
+    feed.current = [];
+    void (async () => {
+      if (!(await whenVideoReady(v)) || ac.signal.aborted) return;
+      const [{ collectPpg }, { frameStats, isFingerFrame, resampleUniform }] = await Promise.all([
+        import("@/capture/ppg"),
+        import("@/inference"),
+      ]);
+      await collectPpg({
+        video: v,
+        seconds: 3600,
+        frameStats,
+        isFingerFrame,
+        resampleUniform,
+        onTick: () => {},
+        onSample: (smp) => {
+          feed.current.push(smp.r);
+          if (feed.current.length > 300) feed.current.splice(0, feed.current.length - 300);
+          setFinger(smp.finger);
+          if (++frames % 10 === 0) setSteady(smp.finger && waveSteady(feed.current));
+        },
+        signal: ac.signal,
+      }).catch(() => {});
+    })();
+    return () => {
+      ac.abort();
+      setSteady(false);
+    };
+  }, [stream, phase]);
 
   const stopCamera = useCallback(() => {
     abortRef.current?.abort();
@@ -180,6 +216,22 @@ export function HrCapture() {
       )}
 
       {cameraOn && phase === "idle" && <Precheck state={pre} onTakeAnyway={measure} />}
+      {cameraOn && phase === "idle" && (
+        <Card size="sm" data-testid="hr-preview">
+          <CardContent className="gap-3">
+            <p className="text-lg font-semibold">{t.hr.previewTitle}</p>
+            <PulseWave feed={feed} label={t.hr.pulseChart} />
+            <p
+              role="status"
+              data-testid="hr-steady"
+              data-steady={steady}
+              className={steady ? "font-semibold text-primary" : "text-muted-foreground"}
+            >
+              {steady ? t.hr.previewSteady : t.hr.previewHint}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {message && (
         <Alert variant="warning" role="alert" data-testid="hr-message">

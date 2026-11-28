@@ -147,10 +147,10 @@ export const en: Dict = {
     title: "Pulse from your fingertip",
     step1: "Sit and relax. Rest your arm on a table so it stays still.",
     step2:
-      "Open the camera, then cover the back camera lens and the flash fully with your fingertip. Press lightly, not hard.",
-    step3: "Press start and stay still for about 25 seconds.",
+      "Open the camera, then press your fingertip firmly over the back camera lens and the flash so no light gets in.",
+    step3: "Watch the graph. When the wave goes up and down evenly, press start and stay still for about 25 seconds.",
     spoken:
-      "Sit and relax. Open the camera. Cover the back camera lens and the flash fully with your fingertip, pressing lightly. Press start and stay still for about 25 seconds.",
+      "Sit and relax. Open the camera. Press your fingertip firmly over the back camera lens and the flash. Watch the graph until the wave is even, then press start and stay still for about 25 seconds.",
     openCamera: "Open camera",
     start: "Start 25-second check",
     guide: "Cover the lens and flash with your fingertip",
@@ -162,6 +162,9 @@ export const en: Dict = {
       "No finger yet. Cover the camera lens and the flash fully with your fingertip.",
     measuring: "Measuring. Stay still and do not move your finger",
     remaining: "{n} seconds left",
+    previewTitle: "Check the pulse graph first",
+    previewHint: "Press your finger firmly and keep still. Wait until the wave goes up and down evenly, then press start.",
+    previewSteady: "The wave looks even. You can press start now.",
     pulseChart: "Pulse graph drawn from what the camera really sees",
     cameraOff:
       "Could not open the camera. Please allow camera access in your browser settings.",
@@ -221,7 +224,7 @@ export const en: Dict = {
         fix: "Light is behind you. Do not sit in front of a bright window; let light fall on you",
       },
       cover: { label: "Finger covers lens and flash", fix: "Cover the camera lens and the flash fully with your fingertip" },
-      pressure: { label: "Gentle pressure", fix: "Just rest your finger, do not press hard" },
+      pressure: { label: "Pressure is right", fix: "Press a little lighter: too hard makes the graph go flat" },
       hold: { label: "Finger still", fix: "Keep your finger still" },
     },
   },

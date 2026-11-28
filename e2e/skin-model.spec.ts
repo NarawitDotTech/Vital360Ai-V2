@@ -44,6 +44,7 @@ async function consent(page: import("@playwright/test").Page) {
   await page.goto("/th/consent/");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "ยินยอมและเริ่มใช้งาน" }).click();
+  await page.waitForURL(/\/th\/capture\/$/); // consent is saved before the app navigates
 }
 
 test("app flow: real modelVersion, centre-square crop, probabilities / tier / label equal Python", async ({ page }) => {

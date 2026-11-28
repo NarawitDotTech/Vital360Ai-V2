@@ -19,6 +19,27 @@ export function waveShape(samples: number[]): number[] {
 }
 
 /**
+ * Pure: the last ~4 s of samples look like a regular pulse (autocorrelation peak at a 40-150 bpm lag).
+ * Only a hint for the user that the finger is placed well; the real estimate comes from the full recording.
+ */
+export function waveSteady(samples: number[], fps = 30): boolean {
+  const n = Math.round(4 * fps);
+  if (samples.length < n) return false;
+  const w = waveShape(samples.slice(-(n + AVG))).slice(-n);
+  const mean = w.reduce((a, b) => a + b, 0) / n;
+  const x = w.map((v) => v - mean);
+  const e = x.reduce((a, v) => a + v * v, 0);
+  if (e < 1e-6) return false;
+  let best = 0;
+  for (let lag = Math.round((fps * 60) / 150); lag <= Math.round((fps * 60) / 40); lag++) {
+    let c = 0;
+    for (let i = lag; i < n; i++) c += x[i] * x[i - lag];
+    best = Math.max(best, c / e);
+  }
+  return best > 0.5;
+}
+
+/**
  * Live pulse graph drawn from the real per-frame red values the parent pushes into `feed`.
  * Decorative for screen readers (the text status carries the meaning). With reduced motion it refreshes twice a second.
  */
