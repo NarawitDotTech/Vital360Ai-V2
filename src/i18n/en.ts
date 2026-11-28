@@ -48,11 +48,11 @@ export const en: Dict = {
       "Please read and agree first, in line with Thailand's Personal Data Protection Act (PDPA).",
     whatTitle: "What this app does with your data",
     point1:
-      "It uses the camera to photograph skin and film your chest, and the microphone to record a cough or breathing.",
+      "It uses the camera to photograph skin, film your chest and measure your pulse from a fingertip (it may turn on the flash), and the microphone to record a cough or breathing.",
     point2:
       "Everything is processed on your own phone only. Photos, sounds and videos are never uploaded or sent anywhere.",
     point3:
-      "The app keeps only a summary (risk level and rough numbers) on your phone so you can see your history. It does not keep photos or sound.",
+      "The app keeps only a summary (risk level and rough numbers) on your phone so you can see your history. It never keeps sound or video. A skin photo is kept on your phone only if you choose \"Track this spot\".",
     point4: 'You can delete all of it at any time from "Delete my data".',
     notMedicalTitle: "Important",
     notMedical:

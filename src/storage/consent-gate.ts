@@ -1,5 +1,5 @@
 // Pure consent gate logic (no browser APIs) so it is easy to test.
-export const CONSENT_VERSION = "1.0";
+export const CONSENT_VERSION = "1.1";
 
 export interface ConsentRecord {
   version: string;

@@ -38,3 +38,9 @@
 - Flash: `CameraControls` got `autoTorch`, `hideFlip`, `onAutoTorch`. No torch support => "sit near bright light" notice.
 - e2e: separate `chromium-hr` project in playwright.config.ts feeds `e2e/fixtures/hr-72bpm.y4m` (695 KB, regenerate with `make-hr-y4m.mjs`).
 - Migration `supabase/migrations/20261128000000_add_hr_modality.sql` (enum check + heart_bpm column).
+
+## Skin spot tracking + doctor report
+- IndexedDB v2 adds the `spots` store (upgrade only adds stores, history/consent survive; tested v1 -> v2). A spot embeds its check-ins; thumbnails are JPEG data URLs (<= 256 px) so they are plain strings and wiped by `deleteAllData` (drops the DB).
+- Crop thumbnail + stats go from SkinCapture to ResultsView through sessionStorage (`v360.skincrop`); "re-check" target in `v360.recheck` (1 h TTL). Tracking is opt-in (TrackSpotCard).
+- Comparison is pure (`src/capture/spot-{stats,compare}.ts`): dark share (pixels > 20 L* below the crop's 75th percentile), mean Lab dE76. Different if dark area grew >= 25% rel and >= 3 pts abs, or dE >= 10, or tier rose to amber/red.
+- Spot detail is `/spots/view/?id=` (static export has no dynamic ids). Report `/report/` is built from history + spots, printed with `window.print()`; print CSS in globals.css hides chrome. Unknown modalities render generically (`components/report.ts`).
