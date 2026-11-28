@@ -5,6 +5,7 @@ import {
   ChevronRight,
   CircleCheck,
   ClipboardList,
+  Heart,
   Mic,
   Sparkles,
   Video,
@@ -46,6 +47,12 @@ export function CaptureHub() {
       label: t.capture.resp,
       hint: t.capture.respHint,
       Icon: Video,
+    },
+    {
+      id: "hr",
+      label: t.capture.hr,
+      hint: t.capture.hrHint,
+      Icon: Heart,
     },
   ] as const;
 

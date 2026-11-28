@@ -13,6 +13,10 @@ export const AudioCaptureLoader = dynamic(
   () => import("./AudioCapture").then((m) => m.AudioCapture),
   { ssr: false, loading: Loading },
 );
+export const HrCaptureLoader = dynamic(
+  () => import("./HrCapture").then((m) => m.HrCapture),
+  { ssr: false, loading: Loading },
+);
 export const RespCaptureLoader = dynamic(
   () => import("./RespCapture").then((m) => m.RespCapture),
   { ssr: false, loading: Loading },

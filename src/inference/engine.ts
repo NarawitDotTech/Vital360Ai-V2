@@ -1,5 +1,6 @@
 // Engine: the whole predict/explain logic, no worker plumbing. Runs inside the worker or on the main thread.
 import { calibrateLogits, finalize, type Calibrated, type Extra } from "./calibrate";
+import { estimateHeartRate, hrLabel, hrTier } from "./hr";
 import { fuse, severity } from "./fusion";
 import { mockLogits } from "./mock";
 import { estimateBreathingRate, respLabel, respTier, RESP_MIN_QUALITY } from "./resp";
@@ -44,6 +45,20 @@ export interface EngineDeps {
   ort?: (entry: ModelEntry) => Promise<LogitsRunner>;
 }
 
+/** Heart rate is plain signal processing with no model file, so it has a built-in entry instead of a manifest one. */
+const HR_ENTRY: ModelEntry = {
+  id: "hr",
+  version: "dsp-1.0.0",
+  url: null,
+  sha256: null,
+  bytes: 0,
+  labels: ["hr-normal", "hr-low", "hr-high"],
+  tiers: { "hr-normal": "green", "hr-low": "amber", "hr-high": "amber" },
+  threshold: 0.5,
+  temperature: 1,
+  notes: "Fingertip PPG, src/inference/hr.ts. Tier by rate in hrTier: 50-100 green; 40-49 or 101-120 amber; <40 or >120 red.",
+};
+
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export class Engine {
@@ -54,7 +69,7 @@ export class Engine {
 
   private async entry(m: Modality): Promise<ModelEntry> {
     this.manifestP ??= (this.deps.manifest ?? fetchManifest)();
-    const e = (await this.manifestP).models.find((x) => x.id === m);
+    const e = (await this.manifestP).models.find((x) => x.id === m) ?? (m === "hr" ? HR_ENTRY : undefined);
     if (!e) throw new Error(`No manifest entry for ${m}`);
     return e;
   }
@@ -116,11 +131,23 @@ export class Engine {
         }
         return { cal: { ...cal, tier: respTier(breathsPerMin) }, extras: { breathsPerMin } };
       }
+      case "hr": {
+        const est = estimateHeartRate(input.signal, input.fps, input.finger);
+        const label = `hr-${hrLabel(est.bpm)}`;
+        const top = 0.5 + 0.5 * est.quality;
+        const probs = e.labels.map((l) => (l === label ? top : (1 - top) / (e.labels.length - 1)));
+        const cal = finalize(e, probs);
+        const extras = { heartBpm: est.bpm, ...(est.issue ? { hrIssue: est.issue } : {}) };
+        if (est.issue || est.bpm <= 0) {
+          return { cal: { ...cal, label: "uncertain", tier: "uncertain", confidence: est.quality }, extras };
+        }
+        return { cal: { ...cal, tier: hrTier(est.bpm) }, extras };
+      }
       case "fusion": {
         const feats: Partial<Record<Modality, number>> = {};
         const manifest = await (this.manifestP ??= (this.deps.manifest ?? fetchManifest)());
         for (const p of input.parts) {
-          if (p.tier === "uncertain" || p.modality === "fusion") continue;
+          if (p.tier === "uncertain" || p.modality === "fusion" || p.modality === "hr") continue; // heart rate is not a fusion feature
           const pe = manifest.models.find((x) => x.id === p.modality);
           if (!pe) continue;
           feats[p.modality] = severity(p, (l) => pe.tiers[l]);

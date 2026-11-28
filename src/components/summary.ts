@@ -50,6 +50,8 @@ export function summarize(
         }) +
         ".";
     }
+    if (p.extras?.heartBpm)
+      s += " " + format(t.hr.bpm, { n: Math.round(p.extras.heartBpm) }) + ".";
     const bpm = p.extras?.breathsPerMin;
     if (bpm !== undefined)
       s += " " + format(t.results.breaths, { n: Math.round(bpm) }) + ".";

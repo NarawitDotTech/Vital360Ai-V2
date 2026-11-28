@@ -18,7 +18,7 @@ const MODELS = PREFIX + "models-v1";
 const KEEP = [SHELL, MODELS];
 
 const LOCALES = ["th", "en"];
-const PAGES = ["", "consent/", "capture/", "capture/skin/", "capture/audio/", "capture/resp/", "results/", "history/", "delete/", "dashboard/"];
+const PAGES = ["", "consent/", "capture/", "capture/skin/", "capture/audio/", "capture/resp/", "capture/hr/", "results/", "history/", "delete/", "dashboard/"];
 const STATIC = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-32.png"];
 
 const ASSET_RE = /\/_next\/static\/[^"'\\\s)<>]+\.(?:js|css|woff2?)/g;

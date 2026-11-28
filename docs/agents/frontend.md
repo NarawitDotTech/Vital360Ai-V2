@@ -29,3 +29,12 @@
 - audio.ts: resume a suspended AudioContext (Safari/iOS) so recording cannot hang.
 - Open: the unmatched-route 404 page is Next's default (English, unstyled, no link home). Needs `experimental.globalNotFound` in next.config.ts plus src/app/global-not-found.tsx.
 - e2e/qa.spec.ts covers the above.
+
+## Fingertip heart-rate check (hr)
+- DSP in `src/inference/hr.ts` (pure): mean-red signal -> 2 s settle dropped -> FFT band-pass 0.7-3.5 Hz -> motion gate (1 s windows with p2p > 3x median) -> FFT peak + SNR quality (harmonics count as signal) -> cross-check with peak-interval bpm (must agree within max(5, 8%) else quality capped => uncertain). Finger coverage is per frame (`frameStats`/`isFingerFrame`: red >= 110, red > 1.5x green/blue, red spread <= 35), >= 80% of frames required.
+- `hr` has a built-in ModelEntry in engine.ts (public/models is not ours to edit). Version `dsp-1.0.0`, so no demo notice. Fusion skips it.
+- Issues: noFinger and motion keep the user on the capture page with a retry message (nothing stored); weak signal becomes an uncertain result whose next step says how to retry.
+- HR-specific tier wording lives in `t.hr.tier` via `components/tierText.ts` (red: rest 5 min, re-measure, 1669 for chest pain / fainting / breathlessness).
+- Flash: `CameraControls` got `autoTorch`, `hideFlip`, `onAutoTorch`. No torch support => "sit near bright light" notice.
+- e2e: separate `chromium-hr` project in playwright.config.ts feeds `e2e/fixtures/hr-72bpm.y4m` (695 KB, regenerate with `make-hr-y4m.mjs`).
+- Migration `supabase/migrations/20261128000000_add_hr_modality.sql` (enum check + heart_bpm column).

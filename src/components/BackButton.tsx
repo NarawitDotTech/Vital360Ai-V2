@@ -12,6 +12,7 @@ export function parentPath(locale: string, pathname: string): string | null {
   if (!rest) return null; // home
   if (/^\/capture\/[^/]+$/.test(rest) || rest === "/results")
     return `/${locale}/capture/`;
+  if (rest === "/spots/view") return `/${locale}/spots/`;
   return `/${locale}/`;
 }
 

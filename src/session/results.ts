@@ -2,14 +2,18 @@
 // (static export: no server state). Holds Prediction summaries only, never media.
 import type { Modality, Prediction } from "@/inference/types";
 import { KEY_PREFIX } from "@/storage/db";
+import { clearSkinCrop } from "./skin-crop";
 
 const KEY = `${KEY_PREFIX}session`;
 
 /** Drop non-serialisable / heavy parts (heatmap ImageData). */
 export function toSerializable(p: Prediction): Prediction {
   const { extras, ...rest } = p;
-  const slim = extras && extras.breathsPerMin !== undefined ? { breathsPerMin: extras.breathsPerMin } : undefined;
-  return slim ? { ...rest, extras: slim } : rest;
+  const slim: NonNullable<Prediction["extras"]> = {};
+  if (extras?.breathsPerMin !== undefined) slim.breathsPerMin = extras.breathsPerMin;
+  if (extras?.heartBpm !== undefined) slim.heartBpm = extras.heartBpm;
+  if (extras?.hrIssue !== undefined) slim.hrIssue = extras.hrIssue;
+  return Object.keys(slim).length > 0 ? { ...rest, extras: slim } : rest;
 }
 
 function isPrediction(v: unknown): v is Prediction {
@@ -51,6 +55,7 @@ export function setSessionResult(p: Prediction, storage: Storage | undefined = s
 export function clearSessionResults(storage: Storage | undefined = safeSession()): void {
   try {
     storage?.removeItem(KEY);
+    clearSkinCrop();
   } catch {
     /* ignore */
   }

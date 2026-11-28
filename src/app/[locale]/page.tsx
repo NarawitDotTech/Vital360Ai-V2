@@ -1,17 +1,20 @@
-import { ChevronRight, HeartPulse, History, LineChart, Lock, Trash2 } from "lucide-react";
+import { ChevronRight, FileText, HeartPulse, History, LineChart, Lock, MapPin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { PageTitle } from "@/components/PageTitle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { DueSpotsBanner } from "@/components/spots/DueSpotsBanner";
 import { getDict } from "@/i18n";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = getDict(locale);
   const more = [
+    { href: `/${locale}/spots/`, label: t.spots.homeLink, Icon: MapPin },
     { href: `/${locale}/history/`, label: t.home.history, Icon: History },
+    { href: `/${locale}/report/`, label: t.report.homeLink, Icon: FileText },
     { href: `/${locale}/dashboard/`, label: t.home.dashboard, Icon: LineChart },
     { href: `/${locale}/delete/`, label: t.home.deleteData, Icon: Trash2 },
   ];
@@ -32,6 +35,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p className="text-center text-sm text-muted-foreground">{t.home.startHint}</p>
         </CardContent>
       </Card>
+      <DueSpotsBanner />
       <Alert role="note" className="v-enter" style={{ "--i": 2 } as React.CSSProperties}>
         <Lock aria-hidden="true" />
         <AlertDescription>{t.home.privacy}</AlertDescription>

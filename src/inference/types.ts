@@ -1,6 +1,6 @@
 // Shared inference contract. UI code imports only from "@/inference"; swapping mock -> ONNX is a manifest change.
 
-export type Modality = "skin" | "audio" | "resp" | "fusion";
+export type Modality = "skin" | "audio" | "resp" | "hr" | "fusion";
 
 /** Traffic-light tier shown to the user. Never a diagnosis. */
 export type Tier = "green" | "amber" | "red" | "uncertain";
@@ -15,7 +15,7 @@ export interface Prediction {
   confidence: number;
   /** Only for models with tierRule "sum" / "thresholds": class probabilities summed per tier (green+amber+red ~ 1). */
   tierProbs?: Partial<Record<"green" | "amber" | "red", number>>;
-  extras?: { breathsPerMin?: number; heatmap?: ImageData };
+  extras?: { breathsPerMin?: number; heartBpm?: number; hrIssue?: "noFinger" | "motion" | "weak"; heatmap?: ImageData };
   modelVersion: string;
   latencyMs: number;
 }
@@ -25,6 +25,7 @@ export type ModalityInput =
   | { modality: "skin"; image: ImageBitmap | ImageData }
   | { modality: "audio"; samples: Float32Array; sampleRate: number }
   | { modality: "resp"; /** per-frame mean ROI motion/intensity signal */ signal: Float32Array; fps: number }
+  | { modality: "hr"; /** per-frame mean red of the fingertip video, uniformly sampled */ signal: Float32Array; fps: number; /** fraction of frames with a finger over the lens, 0..1 */ finger?: number }
   | { modality: "fusion"; parts: Prediction[] };
 
 /** Entry in public/models/manifest.json. */

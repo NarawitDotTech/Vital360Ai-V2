@@ -1,7 +1,15 @@
 "use client";
 
-import { Check, History, Loader2, RotateCcw, Save } from "lucide-react";
+import {
+  Check,
+  FileText,
+  History,
+  Loader2,
+  RotateCcw,
+  Save,
+} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Prediction } from "@/inference/types";
 import { sessionParts } from "@/session/results";
@@ -16,10 +24,12 @@ import { ResultCard, resultSpeech } from "./ResultCard";
 import { SummaryCard } from "./SummaryCard";
 import { SpeakButton } from "./SpeakButton";
 import { UrgentGuide } from "./UrgentGuide";
+import { TrackSpotCard } from "./spots/TrackSpotCard";
 import { isMockModel } from "./MockNotice";
 
 export function ResultsView() {
   const { locale, t } = useI18n();
+  const router = useRouter();
   const results = useSessionResults();
   const parts = useMemo(
     () => (results === null ? null : sessionParts(results)),
@@ -55,7 +65,8 @@ export function ResultsView() {
   const fusing = !!parts && parts.length >= 2 && fusionState?.key !== key;
   // the combined model is untrained (demo): hide it rather than contradict the AI summary
   const fusedRaw = fusionState?.key === key ? fusionState.value : null;
-  const fusion = fusedRaw && !isMockModel(fusedRaw.modelVersion) ? fusedRaw : null;
+  const fusion =
+    fusedRaw && !isMockModel(fusedRaw.modelVersion) ? fusedRaw : null;
 
   if (parts === null) return <p role="status">{t.common.loading}</p>;
 
@@ -74,7 +85,7 @@ export function ResultsView() {
   const primary = fusion ?? parts[parts.length - 1];
   const shown = fusion ? [fusion, ...parts] : parts;
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaveState("saving");
     const ids = saveIds.current;
     if (!ids.at) ids.at = new Date().toISOString();
@@ -94,12 +105,20 @@ export function ResultsView() {
           ...(p.extras?.breathsPerMin !== undefined
             ? { breathsPerMin: p.extras.breathsPerMin }
             : {}),
+          ...(p.extras?.heartBpm ? { heartBpm: p.extras.heartBpm } : {}),
         });
       }
       setSaveState("saved");
+      return true;
     } catch {
       setSaveState("error");
+      return false;
     }
+  }
+
+  async function makeReport() {
+    if (saveState === "saved" || (await save()))
+      router.push(`/${locale}/report/`);
   }
 
   return (
@@ -131,6 +150,10 @@ export function ResultsView() {
         </section>
       )}
 
+      {parts.find((p) => p.modality === "skin") && (
+        <TrackSpotCard p={parts.find((p) => p.modality === "skin")!} />
+      )}
+
       <UrgentGuide />
       <Disclaimer />
 
@@ -139,7 +162,7 @@ export function ResultsView() {
           type="button"
           size="lg"
           className="w-full"
-          onClick={save}
+          onClick={() => void save()}
           disabled={saveState === "saving" || saveState === "saved"}
         >
           {saveState === "saved" ? (
@@ -159,6 +182,17 @@ export function ResultsView() {
             {t.results.saved}
           </p>
         )}
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={makeReport}
+          disabled={saveState === "saving"}
+          data-testid="make-report"
+        >
+          <FileText aria-hidden="true" />
+          {t.report.make}
+        </Button>
         <div className="grid gap-3 sm:grid-cols-2">
           <Button asChild variant="outline" size="lg">
             <Link href={`/${locale}/capture/`}>

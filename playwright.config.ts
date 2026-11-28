@@ -37,12 +37,30 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: /hr\.spec\.ts/,
       use: {
         ...devices["Pixel 7"],
         permissions: ["camera", "microphone"],
         launchOptions: {
           executablePath: chromiumPath(),
           args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+        },
+      },
+    },
+    {
+      // fingertip pulse: the fake camera plays a synthetic red video that pulses at exactly 72 bpm
+      name: "chromium-hr",
+      testMatch: /hr\.spec\.ts/,
+      use: {
+        ...devices["Pixel 7"],
+        permissions: ["camera"],
+        launchOptions: {
+          executablePath: chromiumPath(),
+          args: [
+            "--use-fake-ui-for-media-stream",
+            "--use-fake-device-for-media-stream",
+            `--use-file-for-fake-video-capture=${join(process.cwd(), "e2e", "fixtures", "hr-72bpm.y4m")}`,
+          ],
         },
       },
     },

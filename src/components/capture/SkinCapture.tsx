@@ -16,6 +16,10 @@ import {
 } from "@/capture/camera";
 import { checkImage } from "@/capture/quality";
 import { setSessionResult } from "@/session/results";
+import { clearRecheck, getRecheck, saveSkinCrop } from "@/session/skin-crop";
+import { spotStats } from "@/capture/spot-stats";
+import { makeThumb } from "@/capture/spot-thumb";
+import { format } from "@/i18n";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { ScanBar } from "./Motion";
@@ -35,6 +39,7 @@ export function SkinCapture() {
   const [facing, setFacing] = useState<Facing>("environment");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [recheck, setRecheck] = useState(() => getRecheck());
 
   const stopCamera = useCallback(() => {
     stopStream(streamRef.current);
@@ -137,6 +142,11 @@ export function SkinCapture() {
       const { inference } = await import("@/inference");
       const p = await inference.predict({ modality: "skin", image: img });
       setSessionResult(p);
+      try {
+        saveSkinCrop({ thumb: makeThumb(img), stats: spotStats(img) });
+      } catch {
+        /* tracking just won't be offered */
+      }
       stopCamera();
       router.push(`/${locale}/results/`);
     } catch {
@@ -181,6 +191,25 @@ export function SkinCapture() {
         steps={[t.skin.step1, t.skin.step2, t.skin.step3]}
         spoken={t.skin.spoken}
       />
+
+      {recheck && (
+        <Alert role="status" data-testid="recheck-banner">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{format(t.spots.rechecking, { name: recheck.spotName })}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                clearRecheck();
+                setRecheck(null);
+              }}
+            >
+              {t.spots.cancelRecheck}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {cameraOn && (
         <div className="video-frame" style={{ aspectRatio: "4 / 3" }}>

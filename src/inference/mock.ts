@@ -72,6 +72,8 @@ export function inputStats(input: ModalityInput, pixels?: ImageData | null): num
       for (let i = 0; i < x.length; i++) s += x[i];
       return [3, x.length, input.fps * 10, (s / Math.max(x.length, 1)) * 1e3];
     }
+    case "hr":
+      return [5, input.signal.length, input.fps * 10];
     case "fusion":
       return [4, input.parts.length];
   }

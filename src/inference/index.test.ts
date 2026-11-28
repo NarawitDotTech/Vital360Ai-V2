@@ -43,6 +43,25 @@ describe("inference (main-thread fallback, bundled manifest)", () => {
     const bad = await inference.predict({ modality: "resp", signal: new Float32Array(600), fps: 30 });
     expect([bad.label, bad.tier]).toEqual(["uncertain", "uncertain"]);
   });
+  it("hr: 72 bpm green with bpm extras, no finger and noise uncertain, 130 bpm red", async () => {
+    const mk = (bpm: number) =>
+      new Float32Array(750).map((_, i) => 200 + Math.sin((2 * Math.PI * (bpm / 60) * i) / 30) + 0.3 * Math.sin((4 * Math.PI * (bpm / 60) * i) / 30));
+    const ok = await inference.predict({ modality: "hr", signal: mk(72), fps: 30 });
+    expect(ok.tier).toBe("green");
+    expect(ok.modelVersion).not.toMatch(/^mock/);
+    expect(ok.extras?.heartBpm).toBeCloseTo(72, 0);
+    const fast = await inference.predict({ modality: "hr", signal: mk(130), fps: 30 });
+    expect([fast.label, fast.tier]).toEqual(["hr-high", "red"]);
+    const none = await inference.predict({ modality: "hr", signal: mk(72), fps: 30, finger: 0.1 });
+    expect([none.tier, none.extras?.hrIssue]).toEqual(["uncertain", "noFinger"]);
+    const flat = await inference.predict({ modality: "hr", signal: new Float32Array(750).fill(200), fps: 30 });
+    expect(flat.tier).toBe("uncertain");
+  });
+  it("fusion ignores hr", async () => {
+    const hr = await inference.predict({ modality: "hr", signal: new Float32Array(750).map((_, i) => Math.sin(i / 4.7)), fps: 30 });
+    const f = await inference.predict({ modality: "fusion", parts: [hr] });
+    expect(f.tier).toBe("uncertain");
+  });
   it("fusion: uncertain with no usable parts; escalates with severe parts", async () => {
     const none = await inference.predict({ modality: "fusion", parts: [] });
     expect(none.tier).toBe("uncertain");

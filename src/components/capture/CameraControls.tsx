@@ -16,11 +16,19 @@ export function CameraControls({
   facing,
   onFlip,
   flipDisabled = false,
+  autoTorch = false,
+  hideFlip = false,
+  onAutoTorch,
 }: {
   stream: MediaStream | null;
   facing: "environment" | "user";
   onFlip: () => void;
   flipDisabled?: boolean;
+  /** Turn the flash on by itself when the camera opens (fingertip pulse check). */
+  autoTorch?: boolean;
+  hideFlip?: boolean;
+  /** Reports whether the automatic flash is on (false = this phone cannot do it). */
+  onAutoTorch?: (on: boolean) => void;
 }) {
   const { t } = useI18n();
   const [multi, setMulti] = useState(false);
@@ -49,13 +57,33 @@ export function CameraControls({
     };
   }, [stream]);
 
+  const hasTorch = facing === "environment" && getTorchSupport(stream);
+  useEffect(() => {
+    if (!autoTorch || !stream) return;
+    if (!hasTorch) {
+      onAutoTorch?.(false);
+      return;
+    }
+    let alive = true;
+    void setTorch(stream, true).then((ok) => {
+      if (!alive) return;
+      setTorchState({ stream, on: ok, failed: !ok });
+      onAutoTorch?.(ok);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stream, autoTorch, hasTorch]);
+
   async function toggleTorch() {
     const next = !torchOn;
     const ok = await setTorch(stream, next);
     setTorchState({ stream, on: ok && next, failed: !ok });
   }
 
-  if (!multi && !torchOk) return null;
+  const showFlip = multi && !hideFlip;
+  if (!showFlip && !torchOk) return null;
   return (
     <div className="absolute bottom-3 right-3 z-10 flex gap-2">
       {torchOk && (
@@ -73,7 +101,7 @@ export function CameraControls({
           )}
         </button>
       )}
-      {multi && (
+      {showFlip && (
         <button
           type="button"
           className={BTN}

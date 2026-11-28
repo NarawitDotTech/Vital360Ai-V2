@@ -154,9 +154,11 @@
 @keyframes v-breathe { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.025); } }
 @keyframes v-scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 @keyframes v-wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@keyframes v-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.18); } }
 @keyframes v-glow { 0%, 100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.12); } }
 
 .v-enter { animation: v-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(min(var(--i, 0), 6) * 60ms); }
+.hr-beat { animation: v-beat 1s ease-in-out infinite; transform-origin: center; }
 .v-pop { animation: v-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(120ms + min(var(--i, 0), 4) * 60ms); }
 .v-bar { transform-origin: left; animation: v-grow 400ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 [dir="rtl"] .v-bar { transform-origin: right; }
@@ -201,7 +203,7 @@
 .wave > span { width: 0.3rem; height: 100%; border-radius: 9999px; background: var(--brand); transform-origin: center; animation: v-wave 1s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .v-enter, .v-pop, .v-bar { animation: none !important; }
+  .v-enter, .v-pop, .v-bar, .hr-beat { animation: none !important; }
   .guide-box::before, .hero-glow::before, .wave > span { animation: none !important; }
   .scan-bar::after { animation: none !important; width: 100%; opacity: 0.5; }
   [data-slot="button"]:active:not(:disabled), .v-press:active { transform: none; }
@@ -209,3 +211,18 @@
 
 /* Free-size guide (breathing chest box): position/size come from inline style, not the centred square */
 .guide-box.guide-free { transform: none; aspect-ratio: auto; }
+
+/* Doctor report: table look on screen, A4 black-on-white when printed (window.print / Save as PDF). */
+.report-table th, .report-table td { border: 1px solid #000; padding: 0.3rem 0.4rem; text-align: left; vertical-align: top; }
+.report-table th { background: #eee; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html { font-size: 10.5pt; background: #fff; }
+  body { background: #fff !important; color: #000 !important; display: block; min-height: 0; }
+  body > header, body > footer, body > a, .no-print { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .report-doc { border: 0 !important; padding: 0 !important; border-radius: 0 !important; color: #000 !important; background: #fff !important; }
+  .report-table tr, .report-spot, .report-notes { break-inside: avoid; }
+  .report-table thead { display: table-header-group; }
+  .report-table th { background: #fff !important; }
+}

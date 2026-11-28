@@ -9,6 +9,7 @@ import { useI18n } from "./I18nProvider";
 import { isMockModel, MockNotice } from "./MockNotice";
 import { TierBadge } from "./TierBadge";
 import { canNameMatch, className } from "./names";
+import { tierText } from "./tierText";
 
 // The collapsed details (accordion + bars) load after the page is interactive, which keeps the initial JS small.
 const ResultDetails = dynamic(
@@ -20,7 +21,7 @@ export function resultSpeech(
   p: Prediction,
   t: ReturnType<typeof useI18n>["t"],
 ): string {
-  const tier = t.tiers[p.tier];
+  const tier = { ...t.tiers[p.tier], ...tierText(p, t) };
   const parts: string[] = [];
   if (isMockModel(p.modelVersion))
     parts.push(`${t.results.mockTitle}. ${t.results.mockText}`);
@@ -28,6 +29,8 @@ export function resultSpeech(
   const bpm = p.extras?.breathsPerMin;
   if (bpm !== undefined)
     parts.push(format(t.results.breaths, { n: Math.round(bpm) }) + ".");
+  if (p.extras?.heartBpm)
+    parts.push(format(t.hr.bpm, { n: Math.round(p.extras.heartBpm) }) + ".", t.hr.bpmNote);
   parts.push(
     `${t.results.nextStep}: ${tier.next}`,
     `${t.disclaimer.title}. ${t.disclaimer.text}`,
@@ -45,8 +48,9 @@ export function ResultCard({
   headingLevel?: 2 | 3;
 }) {
   const { t } = useI18n();
-  const tier = t.tiers[p.tier];
+  const tier = tierText(p, t);
   const bpm = p.extras?.breathsPerMin;
+  const heart = p.extras?.heartBpm;
   const matchName = canNameMatch(p, t.results)
     ? className(t.results, p.modality, p.label)
     : undefined;
@@ -91,6 +95,18 @@ export function ResultCard({
             </p>
           </div>
         )}
+        {heart ? (
+          <div data-testid="hr-bpm">
+            <p className="text-4xl font-bold tabular-nums">
+              {Math.round(heart)}{" "}
+              <span className="text-lg font-semibold">bpm</span>
+            </p>
+            <p className="text-lg font-semibold">
+              {format(t.hr.bpm, { n: Math.round(heart) })}
+            </p>
+            <p className="text-sm text-muted-foreground">{t.hr.bpmNote}</p>
+          </div>
+        ) : null}
         <div className="flex gap-3 rounded-lg bg-muted/70 p-3.5">
           <ArrowRight
             aria-hidden="true"

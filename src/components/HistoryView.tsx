@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleCheck, Trash2 } from "lucide-react";
+import { CircleCheck, FileText, MapPin, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,20 @@ export function HistoryView() {
     <div className="flex flex-col gap-5">
       <PageTitle>{t.history.title}</PageTitle>
       <p className="text-muted-foreground">{t.history.note}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Button asChild variant="outline" size="lg">
+          <Link href={`/${locale}/report/`}>
+            <FileText aria-hidden="true" />
+            {t.report.make}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" size="lg">
+          <Link href={`/${locale}/spots/`}>
+            <MapPin aria-hidden="true" />
+            {t.spots.homeLink}
+          </Link>
+        </Button>
+      </div>
       {error && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{t.history.loadFailed}</AlertDescription>
@@ -134,6 +149,11 @@ export function HistoryView() {
                                   e.label,
                                 pct: Math.round((e.probs[e.label] ?? 0) * 100),
                               })}
+                            </p>
+                          )}
+                          {e.heartBpm !== undefined && (
+                            <p className="text-sm">
+                              {format(t.hr.bpm, { n: Math.round(e.heartBpm) })}
                             </p>
                           )}
                           {e.breathsPerMin !== undefined && (

@@ -3,9 +3,11 @@ import { consentGate, isConsentRecord, type ConsentRecord } from "./consent-gate
 import type { Modality, Tier } from "@/inference/types";
 
 export const DB_NAME = "vitals360";
-const DB_VERSION = 1;
+// v2 adds the "spots" store (tracked skin spots with on-device thumbnails). Upgrades only ever add stores: history/consent survive.
+const DB_VERSION = 2;
 const CONSENT_STORE = "consent";
 const HISTORY_STORE = "history";
+export const SPOT_STORE = "spots";
 const CONSENT_KEY = "current";
 
 /** Cache Storage names created by public/sw.js start with this prefix. */
@@ -23,6 +25,7 @@ export interface HistoryEntry {
   label: string;
   confidence: number;
   breathsPerMin?: number;
+  heartBpm?: number;
   probs: Record<string, number>;
   modelVersion: string;
 }
@@ -38,6 +41,7 @@ function open(): Promise<IDBDatabase> {
       const db = req.result;
       if (!db.objectStoreNames.contains(CONSENT_STORE)) db.createObjectStore(CONSENT_STORE);
       if (!db.objectStoreNames.contains(HISTORY_STORE)) db.createObjectStore(HISTORY_STORE, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(SPOT_STORE)) db.createObjectStore(SPOT_STORE, { keyPath: "id" });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error("indexedDB open failed"));
@@ -45,7 +49,7 @@ function open(): Promise<IDBDatabase> {
 }
 
 /** Run one transaction on a short-lived connection (so deleteDatabase is never blocked by us). */
-async function tx<T>(
+export async function tx<T>(
   store: string,
   mode: IDBTransactionMode,
   run: (s: IDBObjectStore) => IDBRequest<T>,

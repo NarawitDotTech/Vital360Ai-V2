@@ -5,6 +5,7 @@ import type { InferenceApi, Modality, ModalityInput, Prediction } from "./types"
 
 export * from "./types";
 export { frameMotion, estimateBreathingRate, respLabel, respTier } from "./resp";
+export { estimateHeartRate, hrLabel, hrTier, frameStats, isFingerFrame, resampleUniform, bandpass } from "./hr";
 export { logMel } from "./mel";
 
 type Req = WorkerRequest extends infer R ? (R extends unknown ? Omit<R, "id"> : never) : never;
