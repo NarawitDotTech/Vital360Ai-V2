@@ -1,6 +1,9 @@
 "use client";
 
 import { CircleCheck, FileText, MapPin, Trash2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { SummaryCard } from "./SummaryCard";
+import { entryToPrediction } from "./report";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -23,6 +26,8 @@ import { UrgentGuide } from "./UrgentGuide";
 
 export function HistoryView() {
   const { locale, t } = useI18n();
+  const selected = useSearchParams().get("summary");
+  const router = useRouter();
   const [items, setItems] = useState<HistoryEntry[] | null>(null);
   const [error, setError] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
@@ -82,6 +87,41 @@ export function HistoryView() {
     }
   }
 
+  // Older saves already share the exact timestamp assigned by ResultsView.
+  const groups = new Map<string, HistoryEntry[]>();
+  for (const entry of items ?? []) {
+    const key = entry.groupId ?? entry.createdAt;
+    const group = groups.get(key);
+    if (group) group.push(entry);
+    else groups.set(key, [entry]);
+  }
+  const saved = selected ? groups.get(selected) : undefined;
+  if (saved) {
+    const predictions = [...saved]
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+      .map(entryToPrediction);
+    return (
+      <div className="flex flex-col gap-6 text-lg">
+        <PageTitle>{t.results.title}</PageTitle>
+        <p className="text-muted-foreground">{fmtDate(saved[0].createdAt)}</p>
+        <SummaryCard
+          parts={predictions.filter((p) => p.modality !== "fusion")}
+          fusion={
+            predictions.find(
+              (p) => p.modality === "fusion" && !isMockModel(p.modelVersion),
+            ) ?? null
+          }
+          context="history"
+          busy={false}
+          onMakeReport={() => router.push(`/${locale}/report/`)}
+        />
+        <Disclaimer />
+        <Button asChild variant="outline" size="lg">
+          <Link href={`/${locale}/history/`}>{t.flow.history}</Link>
+        </Button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-5">
       <PageTitle>{t.history.title}</PageTitle>
@@ -128,64 +168,84 @@ export function HistoryView() {
       ) : (
         <>
           <ul className="flex flex-col gap-3">
-            {items.map((e) => {
-              const what = t.results.modality[e.modality];
-              const date = fmtDate(e.createdAt);
-              return (
-                <li key={e.id}>
-                  <Card size="sm" data-tier={e.tier}>
-                    <CardContent className="gap-3">
-                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                        <div className="min-w-0">
-                          <p className="font-semibold">{what}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {date}
-                          </p>
-                          {canNameMatch(e, t.results) && (
-                            <p className="text-sm">
-                              {format(t.results.similarTo, {
-                                name:
-                                  className(t.results, e.modality, e.label) ??
-                                  e.label,
-                                pct: Math.round((e.probs[e.label] ?? 0) * 100),
+            {Array.from(groups, ([groupId, entries]) => (
+              <li key={groupId} className="flex flex-col gap-2">
+                <ul className="flex flex-col gap-2">
+                  {entries.map((e) => {
+                    const what = t.results.modality[e.modality];
+                    const date = fmtDate(e.createdAt);
+                    return (
+                      <li key={e.id}>
+                        <Card size="sm" data-tier={e.tier}>
+                          <CardContent className="gap-3">
+                            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                              <div className="min-w-0">
+                                <p className="font-semibold">{what}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  {date}
+                                </p>
+                                {canNameMatch(e, t.results) && (
+                                  <p className="text-sm">
+                                    {format(t.results.similarTo, {
+                                      name:
+                                        className(
+                                          t.results,
+                                          e.modality,
+                                          e.label,
+                                        ) ?? e.label,
+                                      pct: Math.round(
+                                        (e.probs[e.label] ?? 0) * 100,
+                                      ),
+                                    })}
+                                  </p>
+                                )}
+                                {e.heartBpm !== undefined && (
+                                  <p className="text-sm">
+                                    {format(t.hr.bpm, {
+                                      n: Math.round(e.heartBpm),
+                                    })}
+                                  </p>
+                                )}
+                                {e.breathsPerMin !== undefined && (
+                                  <p className="text-sm">
+                                    {format(t.results.breaths, {
+                                      n: Math.round(e.breathsPerMin),
+                                    })}
+                                  </p>
+                                )}
+                              </div>
+                              <TierBadge tier={e.tier} />
+                            </div>
+                            {isMockModel(e.modelVersion) && <MockNotice />}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="self-start"
+                              onClick={() => removeOne(e.id)}
+                              aria-label={format(t.history.deleteOneLabel, {
+                                what,
+                                date,
                               })}
-                            </p>
-                          )}
-                          {e.heartBpm !== undefined && (
-                            <p className="text-sm">
-                              {format(t.hr.bpm, { n: Math.round(e.heartBpm) })}
-                            </p>
-                          )}
-                          {e.breathsPerMin !== undefined && (
-                            <p className="text-sm">
-                              {format(t.results.breaths, {
-                                n: Math.round(e.breathsPerMin),
-                              })}
-                            </p>
-                          )}
-                        </div>
-                        <TierBadge tier={e.tier} />
-                      </div>
-                      {isMockModel(e.modelVersion) && <MockNotice />}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="self-start"
-                        onClick={() => removeOne(e.id)}
-                        aria-label={format(t.history.deleteOneLabel, {
-                          what,
-                          date,
-                        })}
-                      >
-                        <Trash2 aria-hidden="true" />
-                        {t.history.deleteOne}
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </li>
-              );
-            })}
+                            >
+                              <Trash2 aria-hidden="true" />
+                              {t.history.deleteOne}
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Button asChild variant="outline" size="lg">
+                  <Link
+                    href={`/${locale}/history/?summary=${encodeURIComponent(groupId)}`}
+                  >
+                    {t.flow.summary}
+                  </Link>
+                </Button>
+              </li>
+            ))}
           </ul>
           {confirmAll ? (
             <Card size="sm">

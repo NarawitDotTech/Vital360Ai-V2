@@ -29,6 +29,17 @@ export const th = {
     switchLabel: "Switch to English",
     switchText: "English",
   },
+  flow: {
+    next: "ขั้นถัดไป",
+    choose: "ต้องการตรวจแบบไหน",
+    individual: "ตรวจทีละรายการ",
+    individualHint: "เลือกหนึ่งรายการ แล้วดูสรุปผลได้ทันที",
+    guided: "ตรวจทีละขั้นตอน",
+    guidedHint: "ตรวจอย่างน้อย 3 รายการที่แตกต่างกันเพื่อดูสรุปผลรวม",
+    progress: "ตรวจแล้ว {n} จาก 3 รายการ เลือกรายการถัดไป",
+    summary: "ดูสรุปผล",
+    history: "กลับไปประวัติ",
+  },
   home: {
     title: "คัดกรองสุขภาพเบื้องต้นด้วยมือถือ",
     intro:

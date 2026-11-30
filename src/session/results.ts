@@ -1,10 +1,40 @@
 // Results of the current screening session, passed between pages via sessionStorage
 // (static export: no server state). Holds Prediction summaries only, never media.
 import type { Modality, Prediction } from "@/inference/types";
-import { KEY_PREFIX } from "@/storage/db";
+import { KEY_PREFIX, newId } from "@/storage/db";
 import { clearSkinCrop } from "./skin-crop";
 
 const KEY = `${KEY_PREFIX}session`;
+
+export type ScreeningMode = "individual" | "guided";
+export const GUIDED_MINIMUM = 3;
+const MODE = KEY + ".mode";
+const GROUP = KEY + ".group";
+
+export function screeningMode(storage = safeSession()): ScreeningMode | null {
+  const mode = storage?.getItem(MODE);
+  return mode === "individual" || mode === "guided" ? mode : null;
+}
+
+export function startScreening(mode: ScreeningMode) {
+  const storage = safeSession();
+  if (!storage) throw new Error("Session storage unavailable");
+  storage.setItem(MODE, mode);
+  storage.setItem(GROUP, newId());
+  clearSessionResults(storage);
+}
+
+export function screeningGroup(storage = safeSession()) {
+  return storage?.getItem(GROUP);
+}
+
+export function needsMoreChecks(results: Prediction[]) {
+  return screeningMode() === "guided" && doneModalities(sessionParts(results)).size < GUIDED_MINIMUM;
+}
+
+export function afterCheck(locale: string) {
+  return `/${locale}/${needsMoreChecks(getSessionResults()) ? "capture" : "results"}/`;
+}
 
 /** Drop non-serialisable / heavy parts (heatmap ImageData). */
 export function toSerializable(p: Prediction): Prediction {
@@ -44,8 +74,10 @@ export function getSessionResults(storage: Storage | undefined = safeSession()):
 /** Store (or replace) the latest result for a modality. */
 export function setSessionResult(p: Prediction, storage: Storage | undefined = safeSession()): void {
   if (!storage) return;
-  const rest = getSessionResults(storage).filter((x) => x.modality !== p.modality);
+  const individual = screeningMode(storage) === "individual";
+  const rest = individual ? [] : getSessionResults(storage).filter((x) => x.modality !== p.modality);
   try {
+    if (individual) storage.setItem(GROUP, newId());
     storage.setItem(KEY, JSON.stringify([...rest, toSerializable(p)]));
   } catch {
     /* storage full or blocked: results page will show the empty state */

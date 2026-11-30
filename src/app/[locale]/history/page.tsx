@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { HistoryView } from "@/components/HistoryView";
@@ -8,5 +9,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default function Page() {
-  return <HistoryView />;
+  return <Suspense><HistoryView /></Suspense>;
 }

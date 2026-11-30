@@ -9,7 +9,11 @@ async function consent(page: Page, lang: "th" | "en" = "th") {
 
 test("fingertip pulse: fake red video at 72 bpm gives 72 +-5 and a safe result screen", async ({ page }) => {
   test.setTimeout(90_000);
-  await consent(page);
+  await page.goto("/th/");
+  await page.getByRole("button", { name: "เริ่มคัดกรอง" }).click();
+  await page.getByRole("button", { name: /ตรวจทีละรายการ/ }).click();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "ยินยอมและเริ่มใช้งาน" }).click();
   await page.getByRole("link", { name: /วัดชีพจรด้วยปลายนิ้ว/ }).click();
   await expect(page).toHaveURL(/\/th\/capture\/hr\/$/);
 
@@ -21,6 +25,7 @@ test("fingertip pulse: fake red video at 72 bpm gives 72 +-5 and a safe result s
   await expect(page.getByTestId("finger-status")).toHaveAttribute("data-finger", "true");
 
   await expect(page).toHaveURL(/\/th\/results\/$/, { timeout: 60_000 });
+  await expect(page.getByTestId("missing-checks")).toHaveCount(0);
   const card = page.getByTestId("result-hr");
   await expect(card).toBeVisible();
   const bpm = Number((await card.getByTestId("hr-bpm").locator("p").first().innerText()).match(/\d+/)![0]);

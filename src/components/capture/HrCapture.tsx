@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { format } from "@/i18n";
 import { openCamera, stopStream, whenVideoReady } from "@/capture/camera";
-import { setSessionResult } from "@/session/results";
+import { afterCheck, setSessionResult } from "@/session/results";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { CountdownRing, ScanBar } from "./Motion";
@@ -173,7 +173,7 @@ export function HrCapture() {
         return;
       }
       setSessionResult(p); // "weak" is stored as an uncertain result with its retry advice
-      router.push(`/${locale}/results/`);
+      router.push(afterCheck(locale));
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       setMessage(t.common.problem);

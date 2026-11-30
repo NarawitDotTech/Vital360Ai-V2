@@ -28,11 +28,13 @@ export function SummaryCard({
   fusion,
   onMakeReport,
   busy,
+  context,
 }: {
   parts: Prediction[];
   fusion: Prediction | null;
   onMakeReport: () => void;
   busy: boolean;
+  context?: "history" | "guided" | "individual" | null;
 }) {
   const { locale, t } = useI18n();
   const s = useMemo(() => summarize(parts, fusion, t), [parts, fusion, t]);
@@ -61,7 +63,11 @@ export function SummaryCard({
 
       <SummaryActions
         actions={s.actions}
-        skin={parts.find((p) => p.modality === "skin")}
+        skin={
+          context !== "history"
+            ? parts.find((p) => p.modality === "skin")
+            : undefined
+        }
         onMakeReport={onMakeReport}
         busy={busy}
         index={1}
@@ -69,22 +75,24 @@ export function SummaryCard({
       <SummaryFindings findings={s.findings} parts={parts} index={2} />
       <RedFlagsCard flags={s.redFlags} index={3} />
 
-      {s.missing.length > 0 && (
-        <section
-          className="flex flex-col gap-3"
-          aria-label={t.summary.missing.split(":")[0]}
-          data-testid="missing-checks"
-        >
-          <p className="text-lg">{s.missingText}</p>
-          {s.missing.map((m) => (
-            <Button key={m} asChild variant="outline" size="lg">
-              <Link href={`/${locale}/capture/${m}/`}>
-                {format(t.summary.doCheck, { name: t.results.modality[m] })}
-              </Link>
-            </Button>
-          ))}
-        </section>
-      )}
+      {context !== "history" &&
+        context !== "individual" &&
+        s.missing.length > 0 && (
+          <section
+            className="flex flex-col gap-3"
+            aria-label={t.summary.missing.split(":")[0]}
+            data-testid="missing-checks"
+          >
+            <p className="text-lg">{s.missingText}</p>
+            {s.missing.map((m) => (
+              <Button key={m} asChild variant="outline" size="lg">
+                <Link href={`/${locale}/capture/${m}/`}>
+                  {format(t.summary.doCheck, { name: t.results.modality[m] })}
+                </Link>
+              </Button>
+            ))}
+          </section>
+        )}
       <SpeakButton text={s.speech} label={t.summary.speak} />
       <p className="text-base text-muted-foreground">{t.summary.note}</p>
     </div>

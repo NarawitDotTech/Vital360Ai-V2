@@ -40,7 +40,8 @@ export function entryToPrediction(e: HistoryEntry): Prediction {
     confidence: e.confidence,
     modelVersion: e.modelVersion,
     latencyMs: 0,
-    ...(e.breathsPerMin !== undefined ? { extras: { breathsPerMin: e.breathsPerMin } } : {}),
+    tierProbs: e.tierProbs,
+    extras: { breathsPerMin: e.breathsPerMin, heartBpm: e.heartBpm, hrIssue: e.hrIssue },
   };
 }
 

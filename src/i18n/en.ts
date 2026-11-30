@@ -30,6 +30,17 @@ export const en: Dict = {
     switchLabel: "เปลี่ยนเป็นภาษาไทย",
     switchText: "ภาษาไทย",
   },
+  flow: {
+    next: "Next step",
+    choose: "How would you like to check?",
+    individual: "One check",
+    individualHint: "Choose a check and see its summary right away.",
+    guided: "Step by step",
+    guidedHint: "Complete at least three different checks for a combined summary.",
+    progress: "{n} of 3 checks completed. Choose another check.",
+    summary: "View summary",
+    history: "Back to history",
+  },
   home: {
     title: "Early health screening on your phone",
     intro:

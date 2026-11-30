@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { format } from "@/i18n";
 import { checkAmbient, checkRecording } from "@/capture/quality";
-import { setSessionResult } from "@/session/results";
+import { afterCheck, setSessionResult } from "@/session/results";
 import { CaptureSteps } from "./CaptureSteps";
 import { ScanBar, Waveform } from "./Motion";
 
@@ -74,7 +74,7 @@ export function AudioCapture() {
         sampleRate: res.sampleRate,
       });
       setSessionResult(p);
-      router.push(`/${locale}/results/`);
+      router.push(afterCheck(locale));
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       const denied =

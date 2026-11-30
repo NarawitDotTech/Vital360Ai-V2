@@ -31,3 +31,26 @@ describe("session results", () => {
     expect(getSessionResults()).toEqual([]);
   });
 });
+
+it("requires three distinct guided checks and keeps individual readings separate", async () => {
+  const { afterCheck, startScreening, screeningGroup } = await import("./results");
+  startScreening("guided");
+  const group = screeningGroup();
+  for (const type of ["skin", "skin", "audio"] as const) {
+    setSessionResult(p(type));
+    expect(afterCheck("th")).toBe("/th/capture/");
+  }
+  setSessionResult(p("resp"));
+  expect(afterCheck("th")).toBe("/th/results/");
+  setSessionResult(p("hr"));
+  expect(getSessionResults()).toHaveLength(4);
+  expect(screeningGroup()).toBe(group);
+  startScreening("individual");
+  expect(getSessionResults()).toEqual([]);
+  setSessionResult(p("audio"));
+  const first = screeningGroup();
+  setSessionResult(p("hr"));
+  expect(getSessionResults().map(r => r.modality)).toEqual(["hr"]);
+  expect(afterCheck("en")).toBe("/en/results/");
+  expect(screeningGroup()).not.toBe(first);
+});
