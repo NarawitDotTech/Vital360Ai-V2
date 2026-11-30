@@ -6,6 +6,7 @@ import {
   CircleCheck,
   ClipboardList,
   Heart,
+  ScanFace,
   Mic,
   Sparkles,
   Video,
@@ -54,6 +55,12 @@ export function CaptureHub() {
       hint: t.capture.hrHint,
       Icon: Heart,
     },
+    {
+      id: "face",
+      label: t.facePulse.title,
+      hint: t.facePulse.hint,
+      Icon: ScanFace,
+    },
   ] as const;
 
   return (
@@ -81,7 +88,7 @@ export function CaptureHub() {
                 <span className="font-semibold">{label}</span>
                 <span className="text-sm text-muted-foreground">{hint}</span>
               </span>
-              {done.has(id) && (
+              {id !== "face" && done.has(id) && (
                 <Badge
                   variant="outline"
                   className="border-tier-green-border bg-tier-green-bg text-tier-green-fg"

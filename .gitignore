@@ -44,3 +44,4 @@ next-env.d.ts
 /playwright-report
 __pycache__/
 *.pyc
+/public/vision-wasm/

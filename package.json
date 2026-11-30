@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "prebuild": "node scripts/prepare-vision.mjs",
+    "predev": "node scripts/prepare-vision.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.2.0",

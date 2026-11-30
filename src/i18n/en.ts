@@ -1,6 +1,20 @@
 import type { Dict } from "./th";
 
 export const en: Dict = {
+  facePulse: {
+    title: "Face pulse",
+    hint: "Estimate your resting pulse with the selfie camera.",
+    guide: "Sit still in even light and face the camera straight on for 30 seconds. Keep both cheeks visible and rest your phone on a stable surface.",
+    loading: "Opening camera and loading face tracking…",
+    align: "Move closer until your face fills the center of the frame, then hold still.",
+    remaining: "Hold still · {n} s remaining",
+    result: "Estimated pulse: {bpm} bpm",
+    retry: "No reliable reading. Try brighter, steady lighting and keep your head still.",
+    error: "The scan could not start. Reload this page and try again.",
+    start: "Start face scan",
+    cancel: "Cancel",
+    limit: "Experimental estimate for adults at rest. Verify important readings with a pulse monitor. Video stays on your device.",
+  },
   meta: {
     appName: "Vitals 360 AI",
     tagline: "Early health screening with your phone's camera and microphone",
