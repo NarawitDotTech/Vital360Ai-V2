@@ -15,7 +15,7 @@ import {
   whenVideoReady,
 } from "@/capture/camera";
 import { checkImage } from "@/capture/quality";
-import { setSessionResult } from "@/session/results";
+import { afterCheck, setSessionResult } from "@/session/results";
 import { clearRecheck, getRecheck, saveSkinCrop } from "@/session/skin-crop";
 import { spotStats } from "@/capture/spot-stats";
 import { makeThumb } from "@/capture/spot-thumb";
@@ -151,7 +151,7 @@ export function SkinCapture() {
         /* tracking just won't be offered */
       }
       stopCamera();
-      router.push(`/${locale}/results/`);
+      router.push(afterCheck(locale));
     } catch {
       setMessage(t.common.problem);
       setBusy(false);

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageTitle } from "@/components/PageTitle";
 import Link from "next/link";
 import "./globals.css";
 import { fontVars } from "./fonts";
@@ -18,7 +19,7 @@ export default function GlobalNotFound() {
           <p aria-hidden="true" className="text-6xl font-semibold text-primary">
             404
           </p>
-          <h1 className="text-2xl leading-normal font-semibold">ไม่พบหน้านี้</h1>
+          <div className="[&_.title-trace]:mx-auto"><PageTitle>ไม่พบหน้านี้</PageTitle></div>
           <p className="text-muted-foreground" lang="en">
             This page could not be found.
           </p>

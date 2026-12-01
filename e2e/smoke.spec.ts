@@ -18,7 +18,8 @@ test("consent -> skin photo upload -> result with disclaimer", async ({ page }) 
   await page.goto("/th/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("คัดกรองสุขภาพ");
 
-  await page.getByRole("link", { name: "เริ่มคัดกรอง" }).click();
+  await page.getByRole("button", { name: "เริ่มคัดกรอง" }).click();
+  await page.getByRole("button", { name: /ตรวจทีละรายการ/ }).click();
   await expect(page).toHaveURL(/\/th\/consent\/$/);
 
   // must tick the box first
@@ -56,7 +57,7 @@ test("consent -> skin photo upload -> result with disclaimer", async ({ page }) 
 test("English locale works and dashboard shows the sample banner", async ({ page }) => {
   await page.goto("/en/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Start screening" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start screening" })).toBeVisible();
   await page.goto("/en/dashboard/");
   await expect(page.getByTestId("sample-banner").first()).toContainText("SAMPLE DATA, not measured");
 });

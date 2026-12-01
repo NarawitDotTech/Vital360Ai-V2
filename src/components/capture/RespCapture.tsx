@@ -12,7 +12,7 @@ import { format } from "@/i18n";
 import { openCamera, stopStream, type Facing, whenVideoReady } from "@/capture/camera";
 import { checkMotionSignal } from "@/capture/quality";
 import { CHEST_BOX } from "@/capture/video";
-import { setSessionResult } from "@/session/results";
+import { afterCheck, setSessionResult } from "@/session/results";
 import { CameraControls } from "./CameraControls";
 import { CaptureSteps } from "./CaptureSteps";
 import { CountdownRing, ScanBar } from "./Motion";
@@ -167,7 +167,7 @@ export function RespCapture() {
       const p = await inference.predict({ modality: "resp", signal, fps });
       setSessionResult(p);
       stopCamera();
-      router.push(`/${locale}/results/`);
+      router.push(afterCheck(locale));
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       setMessage(t.common.problem);

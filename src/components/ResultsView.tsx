@@ -12,9 +12,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Prediction } from "@/inference/types";
-import { sessionParts } from "@/session/results";
+import {
+  needsMoreChecks,
+  screeningGroup,
+  screeningMode,
+  sessionParts,
+} from "@/session/results";
 import { useSessionResults } from "@/session/useSession";
-import { addHistory, newId } from "@/storage/db";
+import { saveHistoryGroup } from "@/storage/db";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Disclaimer } from "./Disclaimer";
@@ -31,23 +36,23 @@ export function ResultsView() {
     () => (results === null ? null : sessionParts(results)),
     [results],
   );
+  const locked = parts !== null && needsMoreChecks(parts);
+  useEffect(() => {
+    if (locked) router.replace(`/${locale}/capture/`);
+  }, [locked, router, locale]);
   // fusion result tagged with the modalities it was computed from, so stale results are never shown
   const key = parts ? parts.map((p) => p.modality).join(",") : "";
   const [fusionState, setFusionState] = useState<{
     key: string;
     value: Prediction | null;
   } | null>(null);
-  // stable ids per modality: retrying after a partial failure overwrites instead of duplicating entries
-  const saveIds = useRef<{ at: string; ids: Map<string, string> }>({
-    at: "",
-    ids: new Map(),
-  });
+  const savedAt = useRef("");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
 
   useEffect(() => {
-    if (!parts || parts.length < 2) return;
+    if (locked || !parts || parts.length < 2) return;
     let cancelled = false;
     import("@/inference")
       .then(({ inference }) => inference.predict({ modality: "fusion", parts }))
@@ -56,7 +61,7 @@ export function ResultsView() {
     return () => {
       cancelled = true;
     };
-  }, [parts, key]);
+  }, [parts, key, locked]);
 
   const fusing = !!parts && parts.length >= 2 && fusionState?.key !== key;
   // the combined model is untrained (demo): hide it rather than contradict the AI summary
@@ -64,7 +69,7 @@ export function ResultsView() {
   const fusion =
     fusedRaw && !isMockModel(fusedRaw.modelVersion) ? fusedRaw : null;
 
-  if (parts === null) return <p role="status">{t.common.loading}</p>;
+  if (parts === null || locked) return <p role="status">{t.common.loading}</p>;
 
   if (parts.length === 0) {
     return (
@@ -82,14 +87,15 @@ export function ResultsView() {
 
   async function save(): Promise<boolean> {
     setSaveState("saving");
-    const ids = saveIds.current;
-    if (!ids.at) ids.at = new Date().toISOString();
+    if (!savedAt.current) savedAt.current = new Date().toISOString();
     try {
-      for (const p of shown) {
-        if (!ids.ids.has(p.modality)) ids.ids.set(p.modality, newId());
-        await addHistory({
-          id: ids.ids.get(p.modality),
-          createdAt: ids.at,
+      const groupId = screeningGroup() ?? savedAt.current;
+      await saveHistoryGroup(
+        shown.map((p, position) => ({
+          id: groupId + "/" + p.modality,
+          groupId,
+          position,
+          createdAt: savedAt.current,
           locale,
           modality: p.modality,
           tier: p.tier,
@@ -97,12 +103,12 @@ export function ResultsView() {
           confidence: p.confidence,
           probs: p.probs,
           modelVersion: p.modelVersion,
-          ...(p.extras?.breathsPerMin !== undefined
-            ? { breathsPerMin: p.extras.breathsPerMin }
-            : {}),
-          ...(p.extras?.heartBpm ? { heartBpm: p.extras.heartBpm } : {}),
-        });
-      }
+          tierProbs: p.tierProbs,
+          hrIssue: p.extras?.hrIssue,
+          breathsPerMin: p.extras?.breathsPerMin,
+          heartBpm: p.extras?.heartBpm,
+        })),
+      );
       setSaveState("saved");
       return true;
     } catch {
@@ -122,6 +128,7 @@ export function ResultsView() {
 
       <SummaryCard
         parts={parts}
+        context={screeningMode()}
         fusion={fusion}
         onMakeReport={() => void makeReport()}
         busy={saveState === "saving"}

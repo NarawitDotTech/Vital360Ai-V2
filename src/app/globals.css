@@ -231,3 +231,28 @@
 @keyframes v-ready { 0%, 100% { box-shadow: 0 0 0 0 rgb(11 110 114 / 0.55); } 50% { box-shadow: 0 0 0 10px rgb(11 110 114 / 0); } }
 .precheck-pulse { animation: v-ready 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .precheck-pulse { animation: none !important; } }
+
+/* A single brand pulse draws beneath each screen title and settles at the endpoint. */
+.title-trace-halo { opacity: 0; transform-box: fill-box; transform-origin: center; }
+@keyframes trace-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes trace-halo {
+  from { opacity: .65; transform: scale(.7); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+@keyframes choices-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .title-trace-line { stroke-dasharray: 1; animation: trace-line 720ms cubic-bezier(.35, 0, .25, 1) both; }
+  .title-trace-halo { animation: trace-halo 420ms ease-out 650ms both; }
+  .screening-scrim[data-state="open"] { animation: scrim-in 160ms ease-out; }
+  .screening-scrim[data-state="closed"] { animation: scrim-in 140ms ease-in reverse; }
+  .screening-choices[data-state="open"] { animation: choices-in 220ms cubic-bezier(.2,.8,.2,1); }
+  .screening-choices[data-state="closed"] { animation: choices-in 140ms ease-in reverse; }
+}

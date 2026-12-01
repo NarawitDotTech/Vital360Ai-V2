@@ -1,6 +1,6 @@
 // Tiny IndexedDB wrapper. Stores consent and history summaries only. Never media.
 import { consentGate, isConsentRecord, type ConsentRecord } from "./consent-gate";
-import type { Modality, Tier } from "@/inference/types";
+import type { Modality, Prediction, Tier } from "@/inference/types";
 
 export const DB_NAME = "vitals360";
 // v2 adds the "spots" store (tracked skin spots with on-device thumbnails). Upgrades only ever add stores: history/consent survive.
@@ -16,6 +16,10 @@ export const CACHE_PREFIX = "vitals360-";
 export const KEY_PREFIX = "v360.";
 
 export interface HistoryEntry {
+  groupId?: string;
+  position?: number;
+  tierProbs?: Prediction["tierProbs"];
+  hrIssue?: NonNullable<Prediction["extras"]>["hrIssue"];
   id: string;
   /** ISO 8601 */
   createdAt: string;
@@ -103,6 +107,14 @@ export async function addHistory(entry: Omit<HistoryEntry, "id" | "createdAt"> &
   const full: HistoryEntry = { id: newId(), createdAt: new Date().toISOString(), ...entry };
   await tx(HISTORY_STORE, "readwrite", (s) => s.put(full));
   return full;
+}
+
+/** Commit a screening together so History never opens a partially saved summary. */
+export async function saveHistoryGroup(entries: HistoryEntry[]): Promise<void> {
+  await tx(HISTORY_STORE, "readwrite", store => {
+    for (const entry of entries) store.put(entry);
+    return store.count();
+  });
 }
 
 /** Newest first. */

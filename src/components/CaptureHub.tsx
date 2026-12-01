@@ -14,11 +14,17 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { doneModalities } from "@/session/results";
+import { format } from "@/i18n";
+import {
+  doneModalities,
+  needsMoreChecks,
+  screeningMode,
+} from "@/session/results";
 import { useSessionResults } from "@/session/useSession";
 import type { Modality } from "@/inference/types";
 import { useI18n } from "./I18nProvider";
 import { PageTitle } from "./PageTitle";
+import { UrgentGuide } from "./UrgentGuide";
 import { SpeakButton } from "./SpeakButton";
 
 export function CaptureHub() {
@@ -29,6 +35,8 @@ export function CaptureHub() {
     [results],
   );
 
+  const guided = results !== null && screeningMode() === "guided";
+  const locked = guided && needsMoreChecks(results ?? []);
   const items = [
     {
       id: "skin",
@@ -56,10 +64,21 @@ export function CaptureHub() {
     },
   ] as const;
 
+  const next = guided
+    ? items.find((item) => !done.has(item.id))?.id
+    : undefined;
+
   return (
     <div className="flex flex-col gap-5">
       <PageTitle>{t.capture.title}</PageTitle>
-      <p>{t.capture.intro}</p>
+      <p role="status">
+        {locked
+          ? format(t.flow.progress, { n: done.size })
+          : guided
+            ? t.flow.guidedHint
+            : t.capture.intro}
+      </p>
+      {locked && results?.some((p) => p.tier === "red") && <UrgentGuide />}
       <ul className="flex flex-col gap-3">
         {items.map(({ id, label, hint, Icon }, i) => (
           <li
@@ -81,6 +100,7 @@ export function CaptureHub() {
                 <span className="font-semibold">{label}</span>
                 <span className="text-sm text-muted-foreground">{hint}</span>
               </span>
+              {id === next && <Badge variant="outline">{t.flow.next}</Badge>}
               {done.has(id) && (
                 <Badge
                   variant="outline"
@@ -98,7 +118,7 @@ export function CaptureHub() {
           </li>
         ))}
       </ul>
-      {done.size > 0 ? (
+      {!locked && done.size > 0 ? (
         <>
           <Button
             asChild
@@ -119,7 +139,7 @@ export function CaptureHub() {
           </Button>
         </>
       ) : (
-        <p className="text-muted-foreground">{t.capture.noneYet}</p>
+        !guided && <p className="text-muted-foreground">{t.capture.noneYet}</p>
       )}
       <SpeakButton
         text={`${t.capture.title}. ${t.capture.intro}`}

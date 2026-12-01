@@ -1,4 +1,5 @@
-import { ChevronRight, FileText, HeartPulse, History, LineChart, Lock, MapPin, Trash2 } from "lucide-react";
+import { StartScreening } from "@/components/StartScreening";
+import { ChevronRight, FileText, History, LineChart, Lock, MapPin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { PageTitle } from "@/components/PageTitle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -26,12 +27,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </div>
       <Card className="v-enter" style={{ "--i": 1 } as React.CSSProperties}>
         <CardContent className="gap-3">
-          <Button asChild size="lg" className="w-full">
-            <Link href={`/${locale}/capture/`}>
-              <span className="hero-glow flex"><HeartPulse aria-hidden="true" /></span>
-              {t.home.start}
-            </Link>
-          </Button>
+          <StartScreening />
           <p className="text-center text-sm text-muted-foreground">{t.home.startHint}</p>
         </CardContent>
       </Card>
