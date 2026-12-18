@@ -26,6 +26,7 @@ export interface HistoryEntry {
   confidence: number;
   breathsPerMin?: number;
   heartBpm?: number;
+  note?: string;
   probs: Record<string, number>;
   modelVersion: string;
 }

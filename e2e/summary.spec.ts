@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const SHOTS =
-  "/tmp/claude-0/-home-user-Vital360Ai-V2/8c64c4d0-7cfd-5965-89a0-1522b0ac8b05/scratchpad";
+
 const mk = (
   modality: string,
   tier: string,
@@ -68,7 +67,7 @@ for (const [name, size] of [
     expect(overflow).toBeLessThanOrEqual(0);
     await page.waitForTimeout(800);
     await page.screenshot({
-      path: `${SHOTS}/summary-v2-${name}.png`,
+      path: test.info().outputPath(`summary-v2-${name}.png`),
       fullPage: true,
     });
   });

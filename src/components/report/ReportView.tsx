@@ -1,5 +1,7 @@
 "use client";
 
+import { usePreferences } from "@/components/preferences";
+
 import { Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -12,6 +14,7 @@ import { useI18n } from "../I18nProvider";
 import { PageTitle } from "../PageTitle";
 import { SelectField } from "../spots/SelectField";
 import { fmtDate } from "../spots/format";
+import { measurementText } from "../measurement";
 import { TierIcon } from "../TierBadge";
 import { summarize } from "../summary";
 import { isMockModel } from "../MockNotice";
@@ -32,7 +35,9 @@ export function ReportView() {
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
   const [spots, setSpots] = useState<Spot[]>([]);
   const [error, setError] = useState(false);
-  const [range, setRange] = useState<RangeKey>("all");
+  const prefs = usePreferences();
+  const [choice, setRange] = useState<RangeKey>();
+  const range = choice ?? prefs.range;
   const [photos, setPhotos] = useState(false);
 
   useEffect(() => {
@@ -112,7 +117,7 @@ export function ReportView() {
       ) : !hasContent ? (
         <p className="no-print" data-testid="report-empty">{t.report.noData}</p>
       ) : (
-        <article className="report-doc rounded-lg border bg-white p-5 text-black" data-testid="report-doc" aria-label={t.report.docTitle}>
+        <article className="report-doc min-w-0 wrap-anywhere rounded-lg border bg-white p-5 text-black" data-testid="report-doc" aria-label={t.report.docTitle}>
           <header className="border-b-2 border-black pb-3">
             <p className="text-sm font-semibold">{t.meta.appName}</p>
             <h1 className="text-2xl font-bold">{t.report.docTitle}</h1>
@@ -146,7 +151,8 @@ export function ReportView() {
               <h2 id="rp-checks" className="text-lg font-bold">
                 {t.report.checksTitle}
               </h2>
-              <table className="report-table mt-1 w-full border-collapse text-sm" data-testid="report-checks">
+              <div role="region" aria-labelledby="rp-checks" tabIndex={0} className="overflow-x-auto print:overflow-visible">
+              <table className="report-table min-w-[36rem] print:min-w-0 mt-1 w-full border-collapse text-sm" data-testid="report-checks">
                 <thead>
                   <tr>
                     <th scope="col">{t.report.colDate}</th>
@@ -160,16 +166,18 @@ export function ReportView() {
                 <tbody>
                   {shown.map((e) => {
                     const rows = matchRows(e, t);
+                    const reading = measurementText(e,t);
+                    const demo = isMockModel(e.modelVersion);
                     const bpm = heartRate(e);
                     return (
                       <tr key={e.id}>
                         <td>{fmtDate(locale, e.createdAt, true)}</td>
                         <td>{modalityName(t, e.modality)}</td>
                         <td>
-                          <span className="inline-flex items-center gap-1 font-semibold">
+                          {reading ? t.measurement.tag : demo ? t.summary.demoChip : <span className="inline-flex items-center gap-1 font-semibold">
                             <TierIcon tier={e.tier} className="size-4" />
                             {t.tiers[e.tier].word}
-                          </span>
+                          </span>}
                         </td>
                         <td>
                           {rows.length === 0 ? (
@@ -188,9 +196,10 @@ export function ReportView() {
                           )}
                         </td>
                         <td>
-                          {e.breathsPerMin !== undefined && <span className="block">{format(t.results.breaths, { n: Math.round(e.breathsPerMin) })}</span>}
-                          {bpm !== undefined && <span className="block">{format(t.report.heart, { n: bpm })}</span>}
-                          {e.breathsPerMin === undefined && bpm === undefined && "-"}
+                          {reading}
+                          {!reading && !demo && e.breathsPerMin !== undefined && <span className="block">{format(t.results.breaths, { n: Math.round(e.breathsPerMin) })}</span>}
+                          {!demo && bpm !== undefined && <span className="block">{format(t.report.heart, { n: bpm })}</span>}
+                          {!reading && (demo || (e.breathsPerMin === undefined && bpm === undefined)) && "-"}
                         </td>
                         <td>{e.modelVersion}</td>
                       </tr>
@@ -198,6 +207,7 @@ export function ReportView() {
                   })}
                 </tbody>
               </table>
+              </div>
             </section>
           )}
 

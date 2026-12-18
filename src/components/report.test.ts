@@ -1,3 +1,4 @@
+import { entryToPrediction } from "./report";
 import { describe, expect, it } from "vitest";
 import { dictionaries } from "@/i18n";
 import type { HistoryEntry } from "@/storage/db";
@@ -28,6 +29,10 @@ describe("report helpers", () => {
     expect(modalityName(dictionaries.en, "zzz")).toBe("zzz");
     expect(heartRate({ bpm: 71.6 })).toBe(72);
     expect(heartRate({})).toBeUndefined();
+    const pulse = { ...e("h", "2026-06-25T00:00:00Z", "hr"), heartBpm: 74 };
+    expect(heartRate(pulse)).toBe(74);
+    expect(entryToPrediction(pulse).extras?.heartBpm).toBe(74);
+    expect(matchRows(pulse, dictionaries.en)).toEqual([]);
   });
   it("lists closest match plus two alternatives with percentages; none for mock", () => {
     const rows = matchRows(e("x", "2026-06-20T00:00:00Z"), dictionaries.en);

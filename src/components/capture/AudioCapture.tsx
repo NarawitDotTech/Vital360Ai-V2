@@ -72,7 +72,17 @@ export function AudioCapture() {
         modality: "audio",
         samples: res.samples,
         sampleRate: res.sampleRate,
-      });
+      }).catch(() => null);
+      if (!p) {
+        setMessage(t.measurement.unavailable);
+        setPhase("idle");
+        return;
+      }
+      if (p.label === "uncertain") {
+        setMessage(t.measurement.retry);
+        setPhase("idle");
+        return;
+      }
       setSessionResult(p);
       router.push(`/${locale}/results/`);
     } catch (e) {
@@ -102,7 +112,8 @@ export function AudioCapture() {
       <CaptureSteps
         title={t.audio.title}
         steps={[t.audio.step1, t.audio.step2, t.audio.step3]}
-        spoken={t.audio.spoken}
+        spoken={`${t.measurement.audio} ${t.audio.spoken}`}
+        notice={t.measurement.audio}
       />
 
       {message && (

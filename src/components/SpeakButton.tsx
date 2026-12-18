@@ -1,5 +1,7 @@
 "use client";
 
+import { getPreferences } from "@/components/preferences";
+
 import { Square, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -50,7 +52,7 @@ export function SpeakButton({ text, label }: { text: string; label?: string }) {
     u.lang = lang;
     const v = pickVoice(lang);
     if (v) u.voice = v;
-    u.rate = 0.9;
+    u.rate = getPreferences().rate;
     u.onend = u.onerror = () => setSpeaking(false);
     setSpeaking(true);
     synth.cancel();

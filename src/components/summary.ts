@@ -1,6 +1,7 @@
 import type { Modality, Prediction, Tier } from "@/inference/types";
 import { format } from "@/i18n";
 import type { Dict } from "@/i18n";
+import { measurementText } from "./measurement";
 import { canNameMatch, className } from "./names";
 
 export type SummaryT = Dict;
@@ -57,7 +58,7 @@ function buildActions(
     out.push({ kind: "clinician", text: a[tier] });
   else if (tier === "uncertain") out.push({ kind: "retry", text: a.uncertain });
   else out.push({ kind: "none", text: a.green });
-  const real = parts.filter((p) => !isMock(p));
+  const real = parts.filter((p) => !isMock(p) && !measurementText(p, t));
   const vitalsOff = real.some(
     (p) => (p.modality === "resp" || p.modality === "hr") && p.tier !== "green",
   );
@@ -87,19 +88,20 @@ export function summarize(
   fusion: Prediction | null,
   t: SummaryT,
 ): Summary {
-  const real = parts.filter((p) => !isMock(p));
+  const real = parts.filter((p) => !isMock(p) && !measurementText(p, t));
   const tiered = fusion && !isMock(fusion) ? [...real, fusion] : real;
   const tier = tiered.reduce<Tier>(
     (w, p) => (RANK[p.tier] > RANK[w] ? p.tier : w),
     "green",
   );
-  const demoOnly = parts.length > 0 && real.length === 0;
+  const demoOnly = parts.length > 0 && parts.every(isMock);
+  const onlyReadings = !demoOnly && !tiered.length && parts.some(p => measurementText(p, t));
   const finalTier: Tier = tiered.length === 0 ? "uncertain" : tier;
 
   const findings: SummaryFinding[] = parts.map((p) => {
     const demo = isMock(p);
-    let value: string | null = null;
-    if (!demo) {
+    let value = measurementText(p, t);
+    if (!demo && !value) {
       if (canNameMatch(p, t.results))
         value = format(t.results.similarTo, {
           name: className(t.results, p.modality, p.label) ?? "",
@@ -124,6 +126,8 @@ export function summarize(
 
   const lines = parts.map((p) => {
     const name = t.results.modality[p.modality];
+    const reading = measurementText(p,t);
+    if (reading) return [name, reading, t.measurement.tag].join(" · ");
     if (isMock(p)) return format(t.summary.demoLine, { name });
     let s = format(t.summary.line, { name, word: t.tiers[p.tier].word });
     if (canNameMatch(p, t.results)) {
@@ -150,9 +154,9 @@ export function summarize(
         list: missing.map((m) => t.results.modality[m]).join(", "),
       })
     : null;
-  const next = demoOnly ? t.summary.demoOnly : t.tiers[finalTier].next;
-  const headline = t.summary.headline[finalTier];
-  const actions = buildActions(parts, finalTier, demoOnly, t);
+  const next = onlyReadings ? t.measurement.limitation : demoOnly ? t.summary.demoOnly : t.tiers[finalTier].next;
+  const headline = onlyReadings ? t.measurement.title : t.summary.headline[finalTier];
+  const actions: SummaryAction[] = onlyReadings ? [{kind: "none", text: t.measurement.limitation}] : buildActions(parts, finalTier, demoOnly, t);
   const redFlags = buildFlags(parts, t);
   const speech = [
     t.summary.title,

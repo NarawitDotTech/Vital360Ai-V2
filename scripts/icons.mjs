@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(root, "assets", "icon.svg");
 const OUT = join(root, "public");
 const BRAND_DARK = "#0b6e72";
-const BG = "#fdfdfd"; // same as the icon background so padding is seamless
+const BG = "#fdfdfd";
 
 export function sanitizeSvg(input) {
   let s = input;
@@ -32,7 +32,7 @@ export function sanitizeSvg(input) {
   return s.trim() + "\n";
 }
 
-async function png(svg, size, file, { pad = 0, background = BG } = {}) {
+async function png(svg, size, file, { pad = 0, background = "transparent" } = {}) {
   const inner = Math.round(size * (1 - 2 * pad));
   const icon = await sharp(Buffer.from(svg), { density: 384 }).resize(inner, inner, { fit: "contain", background }).png().toBuffer();
   await sharp({ create: { width: size, height: size, channels: 4, background } })
@@ -47,7 +47,7 @@ async function ogImage(svg) {
   const icon = await sharp(Buffer.from(svg), { density: 384 }).resize(360, 360).png().toBuffer();
   const text = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W - 520}" height="360">
-       <text x="0" y="170" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="${BRAND_DARK}">Vitals 360 AI</text>
+       <text x="0" y="170" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="${BRAND_DARK}">Prism Health</text>
        <text x="0" y="240" font-family="Helvetica, Arial, sans-serif" font-size="36" fill="#12202a">Private on-device health screening</text>
        <text x="0" y="290" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#3d4e5a">Skin, cough and breathing. Not a diagnosis.</text>
      </svg>`,
@@ -68,10 +68,10 @@ async function main() {
   if (!/<svg\b/i.test(svg)) throw new Error("assets/icon.svg has no <svg> root");
   await writeFile(join(OUT, "icon.svg"), svg);
   await png(svg, 32, "favicon-32.png");
-  await png(svg, 180, "apple-touch-icon.png");
+  await png(svg, 180, "apple-touch-icon.png", { background: "#09191e" });
   await png(svg, 192, "icon-192.png");
   await png(svg, 512, "icon-512.png");
-  await png(svg, 512, "icon-maskable-512.png", { pad: 0.14 }); // content inside the central ~72%, the maskable safe zone is 80%
+  await png(svg, 512, "icon-maskable-512.png", { pad: 0.14, background: "#09191e" }); // content inside the central ~72%, the maskable safe zone is 80%
   await ogImage(svg);
   console.log("icons written to public/");
 }

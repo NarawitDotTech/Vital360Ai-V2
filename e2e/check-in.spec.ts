@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+test("install reminder returns on reload, not during check-in", async ({page}) => {
+  await page.goto("/en/");
+  const prompt = page.getByRole("dialog", {name: "Add Prism Health"});
+  await expect(prompt).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(prompt).toBeHidden();
+  await page.reload();
+  await prompt.getByText("Not now").click();
+  await page.getByRole("link", {name: "Start screening"}).click();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", {name: "Agree and continue"}).click();
+  await expect(page.locator('a[href^="/en/capture/"]')).toHaveCount(4);
+  await expect(prompt).toBeHidden();
+  const guide = page.getByTestId("urgent-guide");
+  await expect(guide).toBeHidden();
+  await page.getByText("When to seek urgent help").click();
+  await expect(guide).toBeVisible();
+  await page.getByText("When to seek urgent help").click();
+  await page.getByRole("link", {name: /A cough/}).click();
+  await expect(page).toHaveURL(/\/en\/capture\/audio\/$/);
+});
+
+test("installed window skips the reminder", async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", {value: true}));
+  await page.goto("/th/");
+  await expect(page.getByText("เริ่มคัดกรอง", {exact: true})).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("banner pause persists, and device reduced motion takes priority", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en/");
+  const art = page.locator(".prism-lines");
+  await expect(art).toHaveCSS("animation-name", "prism-flow");
+  await page.getByRole("button", { name: "Pause banner" }).click();
+  await expect(art).toHaveCSS("animation-play-state", "paused");
+  await page.reload();
+  await expect(art).toHaveCSS("animation-play-state", "paused");
+  await page.getByRole("button", { name: "Play banner" }).click();
+  await expect(art).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(art).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".banner-control")).toBeHidden();
+});
+
+test("settings persist across routes and reloads", async ({ page }) => {
+  await page.goto("/en/settings/");
+  await page.getByRole("switch", { name: "App animations" }).click();
+  await page.getByRole("switch", { name: /install reminder/ }).click();
+  await page.getByLabel("Default report period").selectOption("30");
+  await page.goto("/en/report/");
+  await expect(page.getByTestId("report-range")).toHaveValue("30");
+  await page.goto("/en/");
+  await expect(page.locator(".prism-lines")).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".banner-control")).toBeHidden();
+  await page.waitForTimeout(800);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

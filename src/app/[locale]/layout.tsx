@@ -1,8 +1,13 @@
+import { KEY_PREFIX } from "@/storage/db";
+import { ApplyPreferences } from "@/components/preferences";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../globals.css";
+import "../preferences.css";
 import { fontVars } from "../fonts";
+import { BackButton } from "@/components/BackButton";
 import { Header } from "@/components/Header";
 import { I18nProvider } from "@/components/I18nProvider";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -14,7 +19,7 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vitals360.pages.dev";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://vital360-ai-v2.vercel.app";
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
@@ -47,7 +52,13 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!isLocale(locale)) notFound();
   const t = getDict(locale);
   return (
-    <html lang={locale} className={fontVars}>
+    <html lang={locale} className={fontVars} suppressHydrationWarning>
+      <head>
+        {/* Restore before first paint, including on a cold start. */}
+        <script dangerouslySetInnerHTML={{ __html:
+          `try{const p=JSON.parse(localStorage.getItem("${KEY_PREFIX}preferences")),r=document.documentElement.classList;if(p?.dark===true)r.add("dark");if(p?.large===true)r.add("large-text");if(p?.motion===false)r.add("motion-off");if(p?.banner===false)r.add("banner-off")}catch{}`
+        }} />
+      </head>
       <body>
         <a
           className="sr-only rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
@@ -56,12 +67,15 @@ export default async function LocaleLayout({ children, params }: Props) {
           {t.common.skipToContent}
         </a>
         <I18nProvider locale={locale} dict={t}>
+          <ApplyPreferences />
           <Header locale={locale} t={t} />
           <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-10">
+            <BackButton />
             {children}
           </main>
           <footer className="mx-auto w-full max-w-2xl px-4 pb-8 text-sm text-muted-foreground">{t.common.footerNote}</footer>
           <ServiceWorkerRegister />
+          <InstallPrompt />
         </I18nProvider>
       </body>
     </html>

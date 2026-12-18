@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import type { Prediction } from "@/inference/types";
 import { useI18n } from "./I18nProvider";
 import { TierBadge } from "./TierBadge";
+import { measurementText } from "./measurement";
 import { tierText } from "./tierText";
 import type { SummaryFinding } from "./summary";
 
@@ -61,6 +62,7 @@ export function SummaryFindings({
         <Accordion type="multiple" className="gap-3">
           {findings.map((f, i) => {
             const p = parts[i];
+            const reading = measurementText(p, t);
             const tier = tierText(p, t);
             return (
               <AccordionItem
@@ -76,7 +78,7 @@ export function SummaryFindings({
                 >
                   <span className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <span>{f.name}</span>
-                    {f.demo ? (
+                    {reading ? <span className="text-base font-medium text-primary">{t.measurement.tag}</span> : f.demo ? (
                       <span
                         className="rounded-full border border-tier-uncertain-border bg-tier-uncertain-bg px-3 py-1 text-base text-tier-uncertain-fg"
                         data-testid="demo-chip"
@@ -96,14 +98,14 @@ export function SummaryFindings({
                         ? "hr-bpm"
                         : f.modality === "resp"
                           ? "resp-value"
-                          : "similar-match"
+                          : reading ? "sound-result" : "similar-match"
                     }
                   >
                     <p className="text-lg font-medium">{f.value}</p>
                   </div>
                 )}
                 <AccordionContent className="space-y-3 text-lg">
-                  {f.demo ? (
+                  {reading ? <p>{p.modality === "audio" ? t.measurement.audio : t.measurement.resp}</p> : f.demo ? (
                     <p>{t.results.mockText}</p>
                   ) : (
                     <>
@@ -113,7 +115,7 @@ export function SummaryFindings({
                       </p>
                     </>
                   )}
-                  <ResultDetailsBody p={p} />
+                  {!reading && !f.demo && <ResultDetailsBody p={p} />}
                 </AccordionContent>
               </AccordionItem>
             );

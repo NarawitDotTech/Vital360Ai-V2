@@ -3,8 +3,8 @@ import "../globals.css";
 import { fontVars } from "../fonts";
 
 export const metadata: Metadata = {
-  title: "Vitals 360 AI",
-  description: "Vitals 360 AI",
+  title: "Prism Health",
+  description: "Prism Health",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/favicon-32.png", apple: "/apple-touch-icon.png" },
 };

@@ -1,0 +1,7 @@
+# Experimental cough sound detection
+
+Prism Health processes ten seconds of microphone audio locally using [Google YAMNet](https://www.tensorflow.org/hub/tutorials/yamnet) via the [ONNX conversion](https://huggingface.co/zeropointnine/yamnet-onnx). See [Apache 2.0 license](../../public/models/yamnet-LICENSE.txt). The app verifies the model digest in the manifest, resamples to mono 16 kHz and looks for a maximum cough class score of at least 0.5 across overlapping frames. The score is neither a disease probability nor a cough count. Failed model loads and unusable recordings should prompt a retry.
+
+An exploratory check on 499 available five-second [ESC-50](https://github.com/karoldvl/ESC-50) clips detected 25 of 34 cough clips and flagged 21 of 465 other sounds. Fold five accounted for 6 of 7 detections and 4 false flags among 99 other clips. Multiple thresholds were inspected. This convenience sample was used for evaluation only. No ESC-50 audio is distributed here.
+
+The test clips differ from ten-second phone recordings. A separate Chrome playback check through a simulated microphone detected four of five cough clips and did not flag one rain clip. This small smoke test exercises the browser integration only. Background sounds, other people, recording volume and device processing can change the result. A missed cough cannot rule out illness. No disease classifier or severity estimate is attached.

@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Light theme only (consistent high contrast for older users). `.dark` is never set, so the `dark:` classes in components/ui stay inert. */
+/* Dark mode is an explicit on-device preference. */
 @custom-variant dark (&:is(.dark *));
 
 /*

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePreferences } from "@/components/preferences";
+
 import { useEffect, useRef, type RefObject } from "react";
 
 const WINDOW = 150; // about 5 s at 30 fps
@@ -50,12 +52,14 @@ export function PulseWave({
   feed: RefObject<number[]>;
   label: string;
 }) {
+  const { motion, dark } = usePreferences();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = !motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stroke = getComputedStyle(c).getPropertyValue("--primary").trim();
     let raf = 0;
     let timer = 0;
     const draw = () => {
@@ -64,7 +68,7 @@ export function PulseWave({
       const y = waveShape(feed.current ?? []);
       ctx.lineWidth = 3;
       ctx.lineJoin = "round";
-      ctx.strokeStyle = "#0b6e72";
+      ctx.strokeStyle = stroke;
       ctx.beginPath();
       y.forEach((v, i) => {
         const px = (i / (WINDOW - 1)) * W;
@@ -81,7 +85,7 @@ export function PulseWave({
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
-  }, [feed]);
+  }, [feed, motion, dark]);
   return (
     <canvas
       ref={ref}

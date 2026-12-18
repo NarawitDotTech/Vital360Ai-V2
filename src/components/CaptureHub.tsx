@@ -11,8 +11,9 @@ import {
   Video,
 } from "lucide-react";
 import Link from "next/link";
+import { UrgentGuide } from "./UrgentGuide";
 import { useMemo } from "react";
-import { Badge } from "@/components/ui/badge";
+import { RecentPulse } from "./RecentPulse";
 import { Button } from "@/components/ui/button";
 import { doneModalities } from "@/session/results";
 import { useSessionResults } from "@/session/useSession";
@@ -23,6 +24,7 @@ import { SpeakButton } from "./SpeakButton";
 
 export function CaptureHub() {
   const { locale, t } = useI18n();
+
   const results = useSessionResults();
   const done = useMemo<Set<Modality>>(
     () => doneModalities(results ?? []),
@@ -58,46 +60,35 @@ export function CaptureHub() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle>{t.capture.title}</PageTitle>
-      <p>{t.capture.intro}</p>
-      <ul className="flex flex-col gap-3">
+      <div className="grid gap-1">
+        <p className="text-sm font-semibold text-primary">{t.capture.title}</p>
+        <PageTitle>{t.checkIn.title}</PageTitle>
+      </div>
+      <ul className="grid grid-cols-2 gap-3">
         {items.map(({ id, label, hint, Icon }, i) => (
-          <li
-            key={id}
-            className="v-enter"
-            style={{ "--i": i + 1 } as React.CSSProperties}
-          >
-            <Link
-              href={`/${locale}/capture/${id}/`}
-              className="flex min-h-20 items-center gap-4 rounded-xl border bg-card p-4 text-foreground no-underline shadow-sm v-press hover:bg-accent"
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-primary"
-              >
-                <Icon className="size-6" />
+          <li key={id} className="v-enter" style={{ "--i": i } as React.CSSProperties}>
+            <Link href={`/${locale}/capture/${id}/`}
+              className="group v-press flex h-full flex-col gap-2 rounded-2xl border bg-card p-3 text-foreground no-underline shadow-xs transition-colors hover:border-primary sm:p-5">
+              <span className="flex items-center justify-between">
+                <span className="relative grid size-12 place-items-center rounded-2xl bg-accent text-primary motion-safe:transition-transform group-hover:rotate-6">
+                  <Icon aria-hidden="true" className="size-6" />
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 text-primary"/>
               </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold">{label}</span>
-                <span className="text-sm text-muted-foreground">{hint}</span>
-              </span>
-              {done.has(id) && (
-                <Badge
-                  variant="outline"
-                  className="border-tier-green-border bg-tier-green-bg text-tier-green-fg"
-                >
-                  <CircleCheck aria-hidden="true" />
-                  {t.capture.done}
-                </Badge>
-              )}
-              <ChevronRight
-                aria-hidden="true"
-                className="size-5 shrink-0 text-muted-foreground"
-              />
+              <span className="font-semibold leading-snug">{t.checkIn[id]}</span>
+              <span className="text-sm font-medium text-primary">{label}{(id === "resp" || id === "audio") && <span className="block font-semibold">{t.measurement.tag}</span>}</span>
+              <span className="text-sm text-muted-foreground">{hint}</span>
+              {done.has(id) && <span className="flex items-center gap-1 text-sm font-semibold text-primary">
+                <CircleCheck aria-hidden="true" className="size-4" />{t.capture.done}
+              </span>}
             </Link>
           </li>
         ))}
       </ul>
+      <details className="rounded-xl border bg-card px-4">
+        <summary className="cursor-pointer py-3 font-medium text-primary">{t.checkIn.help}</summary>
+        <div className="pb-4"><UrgentGuide /></div>
+      </details>
       {done.size > 0 ? (
         <>
           <Button
@@ -118,11 +109,11 @@ export function CaptureHub() {
             </Link>
           </Button>
         </>
-      ) : (
-        <p className="text-muted-foreground">{t.capture.noneYet}</p>
-      )}
+      ) : null}
+      <RecentPulse />
+      <Link className="py-2 font-medium text-primary underline" href={`/${locale}/spots/`}>{t.spots.homeLink}</Link>
       <SpeakButton
-        text={`${t.capture.title}. ${t.capture.intro}`}
+        text={[t.checkIn.title, ...items.map(item => item.label + ". " + item.hint)].join(". ")}
         label={t.capture.speak}
       />
     </div>

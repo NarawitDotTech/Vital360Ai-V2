@@ -72,3 +72,17 @@ describe("frameMotion", () => {
     expect(frameMotion(img(64, 64, 0), img(64, 64, 1), { x: 500, y: 500, w: 10, h: 10 })).toBe(0);
   });
 });
+
+import { rankedRate } from "./resp-ranker";
+describe("BIDMC spectral rate ranker", () => {
+  it.each([9, 15, 21, 28])("ranks a periodic signal at %i bpm", bpm => {
+    const rate = rankedRate(sine(bpm,10,20,.05),10);
+    expect(rate).not.toBeNull();
+    expect(Math.abs(rate! - bpm)).toBeLessThanOrEqual(0.5); // one grid step
+  });
+  it("does not return a rate for invalid, flat or short input", () => {
+    expect(rankedRate(new Float32Array(200),10)).toBeNull();
+    expect(rankedRate(new Float32Array(200).fill(NaN),10)).toBeNull();
+    expect(rankedRate(sine(18,10,12,.01),10)).toBeNull();
+  });
+});

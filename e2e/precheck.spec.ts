@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const SHOT = "/tmp/claude-0/-home-user-Vital360Ai-V2/8c64c4d0-7cfd-5965-89a0-1522b0ac8b05/scratchpad/precheck.png";
+
 
 test("skin camera pre-check: checklist appears and the photo button unlocks when ready", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -23,6 +23,7 @@ test("skin camera pre-check: checklist appears and the photo button unlocks when
   await page.goto("/th/consent/");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "ยินยอมและเริ่มใช้งาน" }).click();
+  await expect(page).toHaveURL(/\/th\/capture\/$/);
   await page.goto("/th/capture/skin/");
   await page.getByRole("button", { name: "เปิดกล้อง" }).click();
 
@@ -35,5 +36,5 @@ test("skin camera pre-check: checklist appears and the photo button unlocks when
   await expect(panel).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
   await expect(page.getByRole("button", { name: "ถ่ายรูป" })).toBeEnabled();
   await panel.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: SHOT, fullPage: true });
+  await page.screenshot({ path: test.info().outputPath("precheck.png"), fullPage: true });
 });

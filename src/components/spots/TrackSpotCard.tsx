@@ -1,5 +1,7 @@
 "use client";
 
+import { usePreferences } from "@/components/preferences";
+
 import { CircleCheck, Lock, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +16,6 @@ import {
   addCheckin,
   BODY_AREAS,
   createSpot,
-  DEFAULT_INTERVAL,
   INTERVALS,
   makeCheckin,
   type BodyArea,
@@ -35,7 +36,9 @@ export function TrackSpotCard({ p }: { p: Prediction }) {
   const [asNew, setAsNew] = useState(false);
   const [name, setName] = useState("");
   const [area, setArea] = useState<BodyArea>("other");
-  const [weeks, setWeeks] = useState<IntervalWeeks>(DEFAULT_INTERVAL);
+  const [choice, setWeeks] = useState<IntervalWeeks>();
+  const prefs = usePreferences();
+  const weeks = choice ?? prefs.weeks;
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error" | "noname">("idle");
   const [savedId, setSavedId] = useState("");
 

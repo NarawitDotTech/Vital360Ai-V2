@@ -52,9 +52,9 @@ export function Precheck({
       </p>
       <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold">
         {state.held ? (
-          <Check aria-hidden="true" className="size-6 text-green-700" />
+          <Check aria-hidden="true" className="size-6 text-tier-green-fg" />
         ) : (
-          <Hourglass aria-hidden="true" className="size-6 text-amber-700" />
+          <Hourglass aria-hidden="true" className="size-6 text-tier-amber-fg" />
         )}
         <span data-testid="precheck-headline">{state.held ? p.ready : p.title}</span>
       </h2>
@@ -67,9 +67,9 @@ export function Precheck({
             className="flex items-start gap-2 text-base"
           >
             {c.ok ? (
-              <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-green-700" />
+              <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-tier-green-fg" />
             ) : (
-              <X aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber-700" />
+              <X aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-tier-amber-fg" />
             )}
             <span>
               <span className="font-medium">{p.items[c.id].label}</span>

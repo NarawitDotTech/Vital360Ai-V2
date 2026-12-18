@@ -21,10 +21,10 @@ export function BackButton() {
   const href = parentPath(locale, usePathname() || "");
   if (!href) return null;
   return (
-    <Button asChild variant="ghost" size="sm" className="-ml-2">
+    <Button asChild variant="ghost" size="sm" className="no-print -ml-2 mb-1 -mt-3 gap-1 px-2 text-primary">
       <Link href={href} aria-label={t.common.back}>
         <ChevronLeft aria-hidden="true" className="size-5" />
-        <span className="sr-only sm:not-sr-only">{t.common.back}</span>
+        <span>{t.common.back}</span>
       </Link>
     </Button>
   );

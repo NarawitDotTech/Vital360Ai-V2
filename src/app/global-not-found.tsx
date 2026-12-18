@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { fontVars } from "./fonts";
 
-export const metadata: Metadata = { title: "ไม่พบหน้านี้ · Page not found — Vitals 360 AI" };
+export const metadata: Metadata = { title: "ไม่พบหน้านี้ · Page not found — Prism Health" };
 
 const LINK =
   "inline-flex min-h-12 items-center justify-center rounded-lg px-5 text-lg font-semibold no-underline " +

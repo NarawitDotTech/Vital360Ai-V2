@@ -1,5 +1,7 @@
 "use client";
 
+import { usePreferences } from "@/components/preferences";
+
 import { BellRing } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -23,7 +25,8 @@ export function DueSpotsBanner() {
       off = true;
     };
   }, []);
-  if (n === 0) return null;
+  const { reminders } = usePreferences();
+  if (!reminders || n === 0) return null;
   return (
     <Alert variant="warning" role="status" data-testid="due-banner">
       <BellRing aria-hidden="true" />

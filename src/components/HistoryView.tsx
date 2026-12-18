@@ -18,6 +18,7 @@ import { useI18n } from "./I18nProvider";
 import { isMockModel, MockNotice } from "./MockNotice";
 import { canNameMatch, className } from "./names";
 import { PageTitle } from "./PageTitle";
+import { measurementText } from "./measurement";
 import { TierBadge } from "./TierBadge";
 import { UrgentGuide } from "./UrgentGuide";
 
@@ -86,7 +87,7 @@ export function HistoryView() {
     <div className="flex flex-col gap-5">
       <PageTitle>{t.history.title}</PageTitle>
       <p className="text-muted-foreground">{t.history.note}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Button asChild variant="outline" size="lg">
           <Link href={`/${locale}/report/`}>
             <FileText aria-hidden="true" />
@@ -129,6 +130,7 @@ export function HistoryView() {
         <>
           <ul className="flex flex-col gap-3">
             {items.map((e) => {
+              const reading = measurementText(e,t);
               const what = t.results.modality[e.modality];
               const date = fmtDate(e.createdAt);
               return (
@@ -141,6 +143,8 @@ export function HistoryView() {
                           <p className="text-sm text-muted-foreground">
                             {date}
                           </p>
+                          {reading && <p>{reading}</p>}
+                          {e.note && <p className="whitespace-pre-wrap break-all text-sm">{e.note}</p>}
                           {canNameMatch(e, t.results) && (
                             <p className="text-sm">
                               {format(t.results.similarTo, {
@@ -156,7 +160,7 @@ export function HistoryView() {
                               {format(t.hr.bpm, { n: Math.round(e.heartBpm) })}
                             </p>
                           )}
-                          {e.breathsPerMin !== undefined && (
+                          {!reading && !isMockModel(e.modelVersion) && e.breathsPerMin !== undefined && (
                             <p className="text-sm">
                               {format(t.results.breaths, {
                                 n: Math.round(e.breathsPerMin),
@@ -164,7 +168,7 @@ export function HistoryView() {
                             </p>
                           )}
                         </div>
-                        <TierBadge tier={e.tier} />
+                        {reading ? <span className="text-sm text-primary">{t.measurement.tag}</span> : !isMockModel(e.modelVersion) && <TierBadge tier={e.tier} />}
                       </div>
                       {isMockModel(e.modelVersion) && <MockNotice />}
                       <Button

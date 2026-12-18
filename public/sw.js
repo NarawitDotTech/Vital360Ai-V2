@@ -1,4 +1,4 @@
-/* Vitals 360 AI service worker (hand-written, no dependencies).
+/* Prism Health service worker (hand-written, no dependencies).
  *
  * - Install: precache the app shell = every page of the static export plus the JS/CSS they reference
  *   (found by scanning the fetched HTML, then one level of the JS for lazy chunks). No build step needed.
@@ -18,8 +18,8 @@ const MODELS = PREFIX + "models-v1";
 const KEEP = [SHELL, MODELS];
 
 const LOCALES = ["th", "en"];
-const PAGES = ["", "consent/", "capture/", "capture/skin/", "capture/audio/", "capture/resp/", "capture/hr/", "results/", "history/", "delete/", "dashboard/"];
-const STATIC = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-32.png"];
+const PAGES = ["", "settings/", "consent/", "capture/", "capture/skin/", "capture/audio/", "capture/resp/", "capture/hr/", "results/", "history/", "delete/", "dashboard/"];
+const STATIC = ["/", "/manifest.webmanifest", "/icon.svg", "/prism-p-transparent.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon-32.png"];
 
 const ASSET_RE = /\/_next\/static\/[^"'\\\s)<>]+\.(?:js|css|woff2?)/g;
 const CHUNK_RE = /static\/(?:chunks|media)\/[^"'\\\s)<>]+\.(?:js|css|woff2?)/g;

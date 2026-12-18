@@ -149,3 +149,14 @@ describe("summarize", () => {
     expect(s.redFlags).not.toContain(dictionaries.th.summary.flags.cough);
   });
 });
+
+it("measurement-only models don't drive risk advice or produce percentages", () => {
+  const cough = p({modelVersion:"yamnet-cough-1.0",modality:"audio",label:"cough-like",tier:"uncertain",probs:{}});
+  const breathing = p({modelVersion:"resp-motion-1.0",modality:"resp",tier:"uncertain",extras:{breathsPerMin:15}});
+  const s = summarize([cough,breathing],null,en);
+  expect(s.headline).toBe(en.measurement.title);
+  expect(s.lines[0]).toContain(en.measurement.detected);
+  expect(s.lines[1]).toContain("15 breaths");
+  expect(s.lines.join(" ")).not.toMatch(/%|demo/i);
+  expect(summarize([p({tier:"red"}),cough,breathing],null,en).tier).toBe("red");
+});

@@ -3,7 +3,8 @@ import { calibrateLogits, finalize, type Calibrated, type Extra } from "./calibr
 import { estimateHeartRate, hrLabel, hrTier } from "./hr";
 import { fuse, severity } from "./fusion";
 import { mockLogits } from "./mock";
-import { estimateBreathingRate, respLabel, respTier, RESP_MIN_QUALITY } from "./resp";
+import { rankedRate } from "./resp-ranker";
+import { estimateBreathingRate, RESP_MIN_QUALITY } from "./resp";
 import type { LogitsRunner } from "./ort";
 import { darkSpotArea, skinU8 } from "./skin-preprocess";
 import type { Manifest, Modality, ModalityInput, ModelEntry, Prediction } from "./types";
@@ -68,6 +69,10 @@ export class Engine {
   constructor(private deps: EngineDeps = {}) {}
 
   private async entry(m: Modality): Promise<ModelEntry> {
+    if (m === "fusion" && !this.deps.manifest) throw new Error("Combined prediction is unavailable");
+    // Measurement code and its version must stay together even with a cached manifest.
+    if (m === "resp" || m === "audio")
+      return bundledManifest.models.find(model => model.id === m) as unknown as ModelEntry;
     this.manifestP ??= (this.deps.manifest ?? fetchManifest)();
     const e = (await this.manifestP).models.find((x) => x.id === m) ?? (m === "hr" ? HR_ENTRY : undefined);
     if (!e) throw new Error(`No manifest entry for ${m}`);
@@ -111,25 +116,43 @@ export class Engine {
 
   private async core(e: ModelEntry, input: ModalityInput): Promise<{ cal: Calibrated; extras?: Prediction["extras"] }> {
     switch (input.modality) {
-      case "skin":
-      case "audio": {
+      case "skin": {
         const pixels = input.modality === "skin" ? toImageData(input.image) : null;
         const runner = await this.runner(e);
+        if (!runner && !this.deps.manifest) throw new Error("Skin model unavailable");
         const logits = runner ? await runner.run(input, pixels) : mockLogits(input, e.labels.length, pixels);
         const extra: Extra = {};
         if (pixels && e.darkSpot) extra.darkSpot = darkSpotArea(skinU8(pixels, e.onnx?.imageSize ?? 224), e.darkSpot);
         return { cal: calibrateLogits(e, logits, extra) };
       }
+      case "audio": {
+        const { samples, sampleRate } = input;
+        const uncertain = { cal: {label: "uncertain", tier: "uncertain" as const, confidence: 0, probs: {}} };
+        if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 192000 ||
+            samples.length < 9.9 * sampleRate || samples.length > 10.1 * sampleRate) return uncertain;
+        let clipped = 0, energy = 0;
+        for (const v of samples) {
+          if (!Number.isFinite(v)) return uncertain;
+          if (Math.abs(v) >= .999) clipped++;
+          energy += v * v;
+        }
+        if (energy / samples.length < 1e-7 || clipped > samples.length * .05) return uncertain;
+        const model = await this.runner(e);
+        if (!model) throw new Error("Cough model unavailable");
+        const scores = await model.run(input, null);
+        if (!scores.length || !scores.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) return uncertain;
+        const label = Math.max(...scores) >= e.threshold ? "cough-like" : "no-clear-cough";
+        return { cal: { ...uncertain.cal, label } };
+      }
       case "resp": {
         const { breathsPerMin, quality } = estimateBreathingRate(input.signal, input.fps);
-        const label = respLabel(breathsPerMin);
-        const top = 0.5 + 0.5 * quality;
-        const probs = e.labels.map((l) => (l === label ? top : (1 - top) / (e.labels.length - 1)));
-        const cal = finalize(e, probs);
-        if (quality < RESP_MIN_QUALITY || breathsPerMin <= 0) {
-          return { cal: { ...cal, label: "uncertain", tier: "uncertain", confidence: quality }, extras: { breathsPerMin } };
-        }
-        return { cal: { ...cal, tier: respTier(breathsPerMin) }, extras: { breathsPerMin } };
+        const ranked = rankedRate(input.signal, input.fps);
+        const valid = quality >= RESP_MIN_QUALITY && ranked !== null &&
+          Math.abs(ranked - breathsPerMin) <= 1.5;
+        return {
+          cal: { label: valid ? "breathing-rate" : "uncertain", tier: "uncertain", confidence: 0, probs: {} },
+          extras: valid ? { breathsPerMin } : undefined,
+        };
       }
       case "hr": {
         const est = estimateHeartRate(input.signal, input.fps, input.finger);

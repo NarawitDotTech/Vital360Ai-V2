@@ -1,8 +1,49 @@
 import type { Dict } from "./th";
 
 export const en: Dict = {
+  settings: {
+    title: "Settings", intro: "Changes are saved on this device.", saved: "Saved on this device.", error: "Could not save. Check your browser storage settings.",
+    dark: "Dark mode",
+    display: "Language and display", language: "Startup language", speed: "Read-aloud speed",
+    slow: "Slower", normal: "Standard", fast: "Faster", large: "Larger text",
+    motion: "App animations", banner: "Home banner motion", pause: "Pause banner", play: "Play banner",
+    reduce: "Your device’s Reduce Motion setting takes priority.",
+    checks: "Check-ins and reports", range: "Default report period", interval: "Reminder interval for new skin spots",
+    reminders: "Show skin reminders on Home", pulse: "Show recent pulse readings at check-in",
+    device: "App and privacy", install: "Show install reminder on each visit",
+    reset: "Reset settings", resetHint: "Restores Thai and all preference defaults. Keeps your saved checks and photos.",
+  },
+  install: {
+    title: "Add Prism Health",
+    description: "Open your next check-in directly from your home screen.",
+    later: "Not now", install: "Install", how: "Show me how", done: "Got it",
+    ios: "In Safari, open Share, choose Add to Home Screen, turn on Open as Web App if shown, then tap Add.",
+    android: "In Chrome, open the three-dot menu and choose Add to Home screen. Select Install or Create shortcut if offered.",
+    desktop: "Look for the install icon in your browser’s address bar. If unavailable, bookmark this page for quick access.",
+  },
+  checkIn: {
+    recent: "Recent pulse readings", unit: "bpm",
+    title: "What have you noticed today?",
+    skin: "Skin changes", audio: "A cough", resp: "Breathing changes", hr: "Heartbeat changes",
+    help: "When to seek urgent help",
+    compare: "Your last saved check", now: "This check", previous: "Previous",
+    first: "Save this result to compare it next time.",
+    note: "How are you feeling? (optional)",
+    hint: "Saved on this device with each result when you save or create a report. Notes stay out of the report.",
+  },
+  measurement: {
+    tag: "Experimental",
+    title: "Measurement summary",
+    limitation: "These estimates can be wrong. They cannot identify or rule out illness.",
+    detected: "Cough-like sound detected",
+    absent: "No clear cough detected",
+    retry: "No reliable reading. Please try again.",
+    audio: "Checks 10 seconds of sound for a possible cough. Other sounds may be mistaken for coughing.",
+    resp: "Estimates breathing rate from visible chest movement. Camera movement can affect the result. Not clinically validated.",
+    unavailable: "The sound model could not load. Check your connection and try again.",
+  },
   meta: {
-    appName: "Vitals 360 AI",
+    appName: "Prism Health",
     tagline: "Early health screening with your phone's camera and microphone",
     description:
       "Early skin and breathing screening on your phone. Everything is processed on your own device. Not a diagnosis.",
@@ -20,7 +61,7 @@ export const en: Dict = {
     stopReading: "Stop reading",
     seconds: "seconds",
     language: "Language",
-    brandHome: "Vitals 360 AI home",
+    brandHome: "Prism Health home",
     footerNote: "Early screening tool only. Not a diagnosis.",
     working: "Processing, please wait…",
     problem:
@@ -32,10 +73,9 @@ export const en: Dict = {
   },
   home: {
     title: "Early health screening on your phone",
-    intro:
-      "Use your phone's camera and microphone to screen your skin, lung sounds and breathing, one step at a time. Your data stays on your device.",
+    intro: "Choose a skin, cough, breathing or pulse check. Your camera and microphone data stay on this device.",
     start: "Start screening",
-    startHint: "About 2 minutes per screening",
+    startHint: "About 2 minutes per check",
     history: "Screening history",
     dashboard: "System evaluation",
     deleteData: "Delete my data",
@@ -48,11 +88,11 @@ export const en: Dict = {
       "Please read and agree first, in line with Thailand's Personal Data Protection Act (PDPA).",
     whatTitle: "What this app does with your data",
     point1:
-      "It uses the camera to photograph skin, film your chest and measure your pulse from a fingertip (it may turn on the flash), and the microphone to record a cough or breathing.",
+      "It uses the camera to photograph skin, film your chest and measure your pulse from a fingertip (it may turn on the flash), and the microphone to record a cough.",
     point2:
       "Everything is processed on your own phone only. Photos, sounds and videos are never uploaded or sent anywhere.",
     point3:
-      'The app keeps only a summary (risk level and rough numbers) on your phone so you can see your history. It never keeps sound or video. A skin photo is kept on your phone only if you choose "Track this spot".',
+      'The app keeps optional notes and a summary (risk level and rough numbers) on your phone so you can see your history. It never keeps sound or video. A skin photo is kept on your phone only if you choose "Track this spot".',
     point4: 'You can delete all of it at any time from "Delete my data".',
     notMedicalTitle: "Important",
     notMedical:
@@ -77,7 +117,7 @@ export const en: Dict = {
       "Do one at a time. You do not need to do all of them. The more you screen, the fuller the combined result.",
     skin: "Photo of skin",
     skinHint: "A spot, rash or mole you want checked",
-    audio: "Record cough / breathing",
+    audio: "Check for a cough",
     audioHint: "10 seconds in a quiet place",
     resp: "Breathing from video",
     respHint: "Film your chest for 20 seconds",
@@ -108,16 +148,16 @@ export const en: Dict = {
     badFile: "Could not open this picture. Please pick another one.",
   },
   audio: {
-    title: "Record a cough or breathing",
+    title: "Check for a cough",
     step1: "Go somewhere quiet. Turn off the TV or radio.",
     step2: "Hold the phone about 20 cm from your mouth.",
     step3:
-      "Press start, then cough or breathe in and out deeply as usual until 10 seconds are done.",
+      "Press start and record for 10 seconds. Do not force a cough.",
     spoken:
-      "Go somewhere quiet. Hold the phone about 20 centimetres from your mouth. Press start, then cough or breathe deeply for 10 seconds.",
+      "Go somewhere quiet. Hold the phone about 20 centimetres from your mouth. Record for 10 seconds. Do not force a cough.",
     start: "Start (check background noise)",
     checking: "Listening to the room. Please stay still…",
-    recording: "Recording. Cough or breathe deeply now",
+    recording: "Recording for 10 seconds",
     remaining: "{n} seconds left",
     micOff:
       "Could not open the microphone. Please allow microphone access in your browser settings.",
@@ -368,7 +408,7 @@ export const en: Dict = {
     },
     modality: {
       skin: "Skin",
-      audio: "Cough / breathing sound",
+      audio: "Cough sound",
       resp: "Breathing from video",
       hr: "Pulse from fingertip",
       fusion: "Combined",
@@ -418,7 +458,7 @@ export const en: Dict = {
     title: "Screening history",
     empty:
       'No history yet. Results you save with "Save to history" appear here.',
-    note: "Only summaries are kept on this phone. No photos or sound.",
+    note: "Summaries and optional notes are kept on this phone. No photos or sound.",
     deleteOne: "Delete this entry",
     deleteOneLabel: "Delete the {what} entry from {date}",
     deleteAll: "Delete all history",
@@ -619,7 +659,7 @@ export const en: Dict = {
     photoLatest: "Latest photo",
     notesTitle: "Notes (doctor / patient)",
     screeningOnly: "Screening only, not a diagnosis.",
-    footer: "Made by Vitals 360 AI on the user's phone. Nothing was uploaded.",
+    footer: "Made by Prism Health on the user's phone. Nothing was uploaded.",
   },
   notFound: {
     title: "Page not found",
@@ -627,7 +667,7 @@ export const en: Dict = {
   },
   root: {
     redirecting: "Taking you to the Thai page…",
-    link: "Go to Vitals 360 AI (Thai)",
-    linkEn: "Go to Vitals 360 AI (English)",
+    link: "Go to Prism Health (Thai)",
+    linkEn: "Go to Prism Health (English)",
   },
 };

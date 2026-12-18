@@ -1,8 +1,8 @@
-# Vitals 360 AI
+# Prism Health
 
-Free, privacy-first health **screening** PWA (Thai first, English second) by Synapse Logic. Skin photo, cough/breath audio and chest-video breathing rate are analysed **on the device**; nothing is uploaded. Screening only, not a diagnosis.
+Thai and English web app for on-device skin photo analysis, fingertip pulse estimation, [cough sound detection](docs/model-cards/yamnet.md) and [breathing rate estimation](docs/model-cards/resp.md).
 
-Status: app complete with **demo (mock) models**, clearly labelled in the UI. Breathing rate uses real signal processing. Real trained models drop in via `public/models/manifest.json` (see `docs/agents/inference.md`).
+These features are experimental. Clinical accuracy has not been established. Cough and breathing measurements do not contribute to disease risk ratings. The combined prediction model is disabled.
 
 ## Run
 ```bash

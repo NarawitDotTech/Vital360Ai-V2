@@ -3,7 +3,7 @@
 //   skin : input [1,3,S,S] float32: centre/guide SQUARE crop (camera.ts), area-resized (skin-preprocess.ts), RGB 0..1 then ImageNet mean/std, S = onnx.imageSize ?? 224
 //   audio: input [1,1,T,64] float32 log-mel (see mel.ts), T = onnx.frames ?? 501 (pad/crop), 16 kHz
 //   output: [1,nLabels] raw logits.
-import { logMel } from "./mel";
+import { logMel, resample } from "./mel";
 import { skinTensor } from "./skin-preprocess";
 import type * as OrtApi from "onnxruntime-web";
 import type { ModelEntry, ModalityInput } from "./types";
@@ -56,6 +56,9 @@ export async function createOrtRunner(entry: ModelEntry): Promise<LogitsRunner> 
       if (input.modality === "skin") {
         if (!pixels) throw new Error("skin: no pixel access in this context");
         tensor = new ort.Tensor("float32", skinTensor(pixels, entry.onnx?.imageSize ?? 224), [1, 3, entry.onnx?.imageSize ?? 224, entry.onnx?.imageSize ?? 224]);
+      } else if (input.modality === "audio" && entry.version.startsWith("yamnet-")) {
+        const mono = resample(input.samples, input.sampleRate, 16000);
+        tensor = new ort.Tensor("float32", mono, [mono.length]);
       } else if (input.modality === "audio") {
         const T = entry.onnx?.frames ?? 501;
         const m = logMel(input.samples, input.sampleRate);
@@ -66,7 +69,14 @@ export async function createOrtRunner(entry: ModelEntry): Promise<LogitsRunner> 
         throw new Error(`ONNX not supported for ${input.modality}`);
       }
       const out = await session.run({ [inName]: tensor });
-      return Array.from(out[outName].data as Float32Array);
+      const values = out[outName].data as Float32Array;
+      if (entry.version.startsWith("yamnet-")) {
+        const dims = out[outName].dims;
+        if (dims.length !== 2 || dims[1] !== 521 || !dims[0]) throw new Error("Unexpected YAMNet output");
+        // AudioSet /m/01b_21 is class 42. Adjacent windows overlap, so do not count them.
+        return Array.from({ length: dims[0] }, (_, i) => values[i * 521 + 42]);
+      }
+      return Array.from(values);
     },
   };
 }

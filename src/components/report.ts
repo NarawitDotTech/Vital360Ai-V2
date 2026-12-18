@@ -40,7 +40,7 @@ export function entryToPrediction(e: HistoryEntry): Prediction {
     confidence: e.confidence,
     modelVersion: e.modelVersion,
     latencyMs: 0,
-    ...(e.breathsPerMin !== undefined ? { extras: { breathsPerMin: e.breathsPerMin } } : {}),
+    extras: { breathsPerMin: e.breathsPerMin, heartBpm: heartRate(e) },
   };
 }
 
@@ -52,7 +52,7 @@ export function modalityName(t: Dict, m: string): string {
 /** Heart rate (beats/min) if a newer entry type carries it, under any of the plausible field names. */
 export function heartRate(e: object): number | undefined {
   const r = e as Record<string, unknown>;
-  for (const k of ["bpm", "heartRate", "heartRateBpm"]) {
+  for (const k of ["heartBpm", "bpm", "heartRate", "heartRateBpm"]) {
     const v = r[k];
     if (typeof v === "number" && Number.isFinite(v)) return Math.round(v);
   }
@@ -71,7 +71,7 @@ function nameOf(t: Dict, modality: string, key: string): string {
 
 /** Closest match first, then up to two alternatives, as {name, pct}. Empty for demo (mock) results. */
 export function matchRows(e: Pick<HistoryEntry, "modality" | "probs" | "label" | "modelVersion">, t: Dict): MatchRow[] {
-  if (e.modelVersion.startsWith("mock")) return [];
+  if (e.modelVersion.startsWith("mock") || e.modality === "hr" || e.modality === "resp") return [];
   return Object.entries(e.probs)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)

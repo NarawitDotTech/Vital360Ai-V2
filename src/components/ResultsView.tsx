@@ -4,39 +4,32 @@ import {
   Check,
   FileText,
   History,
-  Loader2,
   RotateCcw,
   Save,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { Prediction } from "@/inference/types";
+import { useMemo, useRef, useState } from "react";
 import { sessionParts } from "@/session/results";
 import { useSessionResults } from "@/session/useSession";
 import { addHistory, newId } from "@/storage/db";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CheckComparison } from "./CheckComparison";
 import { Disclaimer } from "./Disclaimer";
 import { useI18n } from "./I18nProvider";
 import { PageTitle } from "./PageTitle";
 import { SummaryCard } from "./SummaryCard";
-import { isMockModel } from "./MockNotice";
 
 export function ResultsView() {
   const { locale, t } = useI18n();
+  const [note, setNote] = useState("");
   const router = useRouter();
   const results = useSessionResults();
   const parts = useMemo(
     () => (results === null ? null : sessionParts(results)),
     [results],
   );
-  // fusion result tagged with the modalities it was computed from, so stale results are never shown
-  const key = parts ? parts.map((p) => p.modality).join(",") : "";
-  const [fusionState, setFusionState] = useState<{
-    key: string;
-    value: Prediction | null;
-  } | null>(null);
   // stable ids per modality: retrying after a partial failure overwrites instead of duplicating entries
   const saveIds = useRef<{ at: string; ids: Map<string, string> }>({
     at: "",
@@ -45,24 +38,6 @@ export function ResultsView() {
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
-
-  useEffect(() => {
-    if (!parts || parts.length < 2) return;
-    let cancelled = false;
-    import("@/inference")
-      .then(({ inference }) => inference.predict({ modality: "fusion", parts }))
-      .then((f) => !cancelled && setFusionState({ key, value: f }))
-      .catch(() => !cancelled && setFusionState({ key, value: null }));
-    return () => {
-      cancelled = true;
-    };
-  }, [parts, key]);
-
-  const fusing = !!parts && parts.length >= 2 && fusionState?.key !== key;
-  // the combined model is untrained (demo): hide it rather than contradict the AI summary
-  const fusedRaw = fusionState?.key === key ? fusionState.value : null;
-  const fusion =
-    fusedRaw && !isMockModel(fusedRaw.modelVersion) ? fusedRaw : null;
 
   if (parts === null) return <p role="status">{t.common.loading}</p>;
 
@@ -78,14 +53,13 @@ export function ResultsView() {
     );
   }
 
-  const shown = fusion ? [fusion, ...parts] : parts;
 
   async function save(): Promise<boolean> {
     setSaveState("saving");
     const ids = saveIds.current;
     if (!ids.at) ids.at = new Date().toISOString();
     try {
-      for (const p of shown) {
+      for (const p of parts ?? []) {
         if (!ids.ids.has(p.modality)) ids.ids.set(p.modality, newId());
         await addHistory({
           id: ids.ids.get(p.modality),
@@ -93,6 +67,7 @@ export function ResultsView() {
           locale,
           modality: p.modality,
           tier: p.tier,
+          ...(note.trim() ? { note: note.trim() } : {}),
           label: p.label,
           confidence: p.confidence,
           probs: p.probs,
@@ -122,19 +97,20 @@ export function ResultsView() {
 
       <SummaryCard
         parts={parts}
-        fusion={fusion}
+        fusion={null}
         onMakeReport={() => void makeReport()}
         busy={saveState === "saving"}
       />
 
-      {fusing && (
-        <Alert role="status">
-          <Loader2 aria-hidden="true" className="animate-spin" />
-          <AlertDescription>{t.results.combinedPending}</AlertDescription>
-        </Alert>
-      )}
-
+      <CheckComparison parts={parts} />
       <Disclaimer />
+      <label className="grid gap-2 text-base font-semibold">
+        {t.checkIn.note}
+        <textarea className="rounded-xl border bg-card p-3 font-normal" rows={2}
+          maxLength={400} value={note} onChange={e => setNote(e.target.value)}
+          disabled={saveState === "saving" || saveState === "saved"} />
+        <span className="text-sm font-normal text-muted-foreground">{t.checkIn.hint}</span>
+      </label>
 
       <div className="flex flex-col gap-3">
         <Button

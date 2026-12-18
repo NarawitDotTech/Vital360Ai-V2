@@ -20,6 +20,7 @@ export function DeleteDataView() {
     setStep("busy");
     try {
       await deleteAllData();
+      window.dispatchEvent(new Event("prism-preferences"));
       setStep("done");
     } catch {
       setStep("error");

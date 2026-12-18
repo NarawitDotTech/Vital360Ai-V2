@@ -1,0 +1,118 @@
+/* The artwork moves independently so the headline and controls never shift. */
+@keyframes prism-flow {
+  from { transform: translate3d(0, -3%, 0) rotate(-10deg) scale(.96); }
+  to { transform: translate3d(-9%, 9%, 0) rotate(43deg) scale(1.1); }
+}
+@keyframes prism-light {
+  from { transform: translate3d(-15%, -15%, 0) scale(.88); }
+  to { transform: translate3d(18%, 20%, 0) scale(1.15); }
+}
+.prism-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -20% -10% 0 20%;
+  background: radial-gradient(closest-side, #60e4cc55, transparent);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prism-lines { animation: prism-flow 9s ease-in-out infinite alternate; }
+  .prism-hero::before { animation: prism-light 7s ease-in-out infinite alternate; }
+}
+.banner-off .prism-lines, .banner-off .prism-hero::before { animation-play-state: paused; }
+.motion-off .banner-control { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .banner-control { display: none; }
+}
+.motion-off *, .motion-off *::before, .motion-off *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media screen {
+  html.large-text { font-size: 120%; }
+}
+
+/* Keep printed reports on the original light palette. */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --background: #0b151a;
+    --foreground: #edf6f6;
+    --card: #132329;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: #62ded1;
+    --primary-foreground: #052b2b;
+    --secondary: #20363c;
+    --secondary-foreground: #c2efec;
+    --muted: #213238;
+    --muted-foreground: #bacdd0;
+    --accent: #173e41;
+    --accent-foreground: #d0f8f5;
+    --destructive: #ffaba1;
+    --border: #31474f;
+    --input: #78969c;
+    --ring: #5dd8ce;
+    --tier-green-bg: #12352a;
+    --tier-green-border: #427b61;
+    --tier-green-fg: #aef3ca;
+    --tier-amber-bg: #3c2e16;
+    --tier-amber-border: #967341;
+    --tier-amber-fg: #ffe1a2;
+    --tier-red-bg: #412024;
+    --tier-red-border: #a85a5c;
+    --tier-red-fg: #ffcdca;
+    --tier-uncertain-bg: #28343d;
+    --tier-uncertain-border: #687c88;
+    --tier-uncertain-fg: #d4e1e8;
+  }
+  .dark .prism-hero {
+    background: linear-gradient(135deg, #103431, #112b31, #102127);
+    border-color: #265055;
+  }
+  .dark .prism-hero::before { opacity: .35; }
+  .dark .banner-control {
+    background: var(--card);
+    border-color: var(--input);
+  }
+  .dark .banner-control:hover { background: var(--accent); }
+  .dark [role="switch"]:checked::before { background: var(--primary-foreground); }
+}
+
+/* Keep the logo on the same centerline on short and scrollable pages. */
+html { scrollbar-gutter: stable; }
+
+.settings-switch {
+  appearance: none;
+  position: relative;
+  width: 3rem;
+  height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #64748b;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  left: .25rem;
+  top: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: white;
+  transform: translateY(-50%);
+  transition: transform 160ms ease;
+}
+.settings-switch:checked { background: var(--primary); }
+.settings-switch:checked::before { transform: translate(100%, -50%); }
+.settings-switch:disabled { cursor: default; }
+@media (forced-colors: active) {
+  .settings-switch { appearance: auto; }
+  .settings-switch::before { display: none; }
+}

@@ -7,7 +7,7 @@ export type Tier = "green" | "amber" | "red" | "uncertain";
 
 export interface Prediction {
   modality: Modality;
-  /** Calibrated class probabilities, sum ~1. */
+  /** Class probabilities, or empty for measurement-only outputs. */
   probs: Record<string, number>;
   /** Top label, or "uncertain" when max prob < threshold or capture quality failed. */
   label: string | "uncertain";
@@ -32,7 +32,7 @@ export type ModalityInput =
 export interface ModelEntry {
   id: Modality;
   version: string;
-  /** Same-origin URL, e.g. /models/skin-v1.onnx. null = mock backend. */
+  /** Same-origin URL, e.g. /models/skin-v1.onnx. null for bundled algorithms or placeholders. */
   url: string | null;
   sha256: string | null;
   bytes: number;

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="21 19 92 92" role="img" aria-label="Prism Health">
+  <defs>
+    <linearGradient id="light" x1="0" y1="1" x2=".85" y2="0">
+      <stop stop-color="#087579"/>
+      <stop offset=".56" stop-color="#05ada4"/>
+      <stop offset="1" stop-color="#36dcc0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#light)" d="M30 78V40Q30 21 49 21H71A33 33 0 0 1 71 87H59V66L63 63C65 65 66 68 66.5 72Q67 75 69 75T71.5 72C73 61 76 58 87 56.5Q90 56 90 54T87 51.5C76 50 73 47 71.5 36Q71 33 69 33T66.5 36C65 47 62 50 51 51.5Q48 52 48 54T51 56.5Q57 57 59 59Z"/>
+  <path fill="#098986" d="M30 85L53 70.25V89Q53 106 33 109Q30 109.5 30 106Z"/>
+</svg>

@@ -1,5 +1,7 @@
 "use client";
 
+import { updatePreferences } from "@/components/preferences";
+
 import { Languages } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,11 +18,12 @@ export function LanguageSwitch() {
     <Button asChild variant="outline" size="sm">
       <Link
         href={href}
+        onClick={() => updatePreferences({language: other})}
         hrefLang={other}
         lang={other}
         aria-label={t.header.switchLabel}
       >
-        <Languages aria-hidden="true" />
+        <Languages aria-hidden="true" className="hidden min-[360px]:block" />
         {t.header.switchText}
       </Link>
     </Button>

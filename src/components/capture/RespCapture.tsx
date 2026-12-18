@@ -165,6 +165,11 @@ export function RespCapture() {
       }
       setPhase("analysing");
       const p = await inference.predict({ modality: "resp", signal, fps });
+      if (p.label === "uncertain") {
+        setMessage(t.measurement.retry);
+        setPhase("idle");
+        return;
+      }
       setSessionResult(p);
       stopCamera();
       router.push(`/${locale}/results/`);
@@ -187,7 +192,8 @@ export function RespCapture() {
       <CaptureSteps
         title={t.resp.title}
         steps={[t.resp.step1, t.resp.step2, t.resp.step3]}
-        spoken={t.resp.spoken}
+        spoken={`${t.measurement.resp} ${t.resp.spoken}`}
+        notice={t.measurement.resp}
       />
 
       {cameraOn && (

@@ -10,15 +10,18 @@ export function CaptureSteps({
   title,
   steps,
   spoken,
+  notice,
 }: {
   title: string;
   steps: string[];
   spoken: string;
+  notice?: string;
 }) {
   const { t } = useI18n();
   return (
     <>
       <PageTitle>{title}</PageTitle>
+      {notice && <p className="rounded-xl bg-accent p-3 text-sm"><strong>{t.measurement.tag}</strong> · {notice}</p>}
       <Card size="sm">
         <CardContent>
           <ol role="list" className="flex flex-col gap-3">
