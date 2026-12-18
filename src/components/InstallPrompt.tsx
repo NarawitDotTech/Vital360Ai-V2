@@ -1,6 +1,6 @@
 "use client";
 
-import { getPreferences } from "@/components/preferences";
+import { getPreferences, updatePreferences, usePreferences } from "@/components/preferences";
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -14,7 +14,9 @@ type InstallEvent = Event & { prompt(): Promise<unknown> };
 let dismissed = false;
 
 export function InstallPrompt() {
-  const { t: { install: copy } } = useI18n();
+  const { t: { install: copy, settings } } = useI18n();
+  const preferences = usePreferences();
+  const [saveFailed, setSaveFailed] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const [platform, setPlatform] = useState<"ios" | "android" | "desktop" | null>(null);
   const [offer, setOffer] = useState<InstallEvent | null>(null);
@@ -32,7 +34,7 @@ export function InstallPrompt() {
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const timer = window.setTimeout(() => {
-      if (!dismissed) setPlatform(ios ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "desktop");
+      if (!dismissed && getPreferences().install) setPlatform(ios ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "desktop");
     }, 500);
     function capture(event: Event) {
       if (dismissed) return;
@@ -84,6 +86,13 @@ export function InstallPrompt() {
       <p className="my-3 text-sm leading-relaxed text-muted-foreground" aria-live="polite">
         {steps ? copy[platform] : copy.description}
       </p>
+      <label className="mb-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+        <input type="checkbox" className="size-5 shrink-0 accent-primary"
+          checked={!preferences.install}
+          onChange={event => setSaveFailed(!updatePreferences({ install: !event.target.checked }))} />
+        {copy.hideReminder}
+      </label>
+      {saveFailed && <p role="alert" className="mb-2 text-sm">{settings.error}</p>}
       <div className="flex flex-wrap gap-2">
         {!steps && <Button variant="ghost" onClick={close}>{copy.later}</Button>}
         <Button className="flex-1" onClick={steps ? close : install}>

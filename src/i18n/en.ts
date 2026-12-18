@@ -14,6 +14,7 @@ export const en: Dict = {
     reset: "Reset settings", resetHint: "Restores Thai and all preference defaults. Keeps your saved checks and photos.",
   },
   install: {
+    hideReminder: "Don’t show this again",
     title: "Add Prism Health",
     description: "Open your next check-in directly from your home screen.",
     later: "Not now", install: "Install", how: "Show me how", done: "Got it",

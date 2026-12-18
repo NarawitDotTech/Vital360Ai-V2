@@ -30,3 +30,19 @@ test("dismissing the reminder leaves later native offers to Chrome", async ({ pa
   expect(await offerInstall(page)).toBe(false);
   await expect(reminder).toBeHidden();
 });
+
+test("install opt-out persists across languages and can be reversed in Settings", async ({ page }) => {
+  await page.goto("/en/");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox", { name: "Don’t show this again" }).check();
+  await dialog.getByText("Not now", { exact: true }).click();
+  await page.goto("/th/");
+  await page.waitForTimeout(950);
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/en/settings/");
+  const reminder = page.getByRole("switch", { name: "Show install reminder on each visit" });
+  await expect(reminder).not.toBeChecked();
+  await reminder.check();
+  await page.goto("/th/");
+  await expect(dialog.getByRole("checkbox", { name: "ไม่ต้องแสดงอีก" })).not.toBeChecked();
+});
