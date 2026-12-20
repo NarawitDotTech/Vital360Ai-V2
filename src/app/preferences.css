@@ -1,25 +1,67 @@
 /* The artwork moves independently so the headline and controls never shift. */
 @keyframes prism-flow {
-  from { transform: translate3d(0, -3%, 0) rotate(-10deg) scale(.96); }
-  to { transform: translate3d(-9%, 9%, 0) rotate(43deg) scale(1.1); }
+  0%, 100% { transform: translate3d(2%, -3%, 0) rotate(-12deg); }
+  50% { transform: translate3d(-6%, 6%, 0) rotate(20deg); }
+}
+@keyframes prism-unfold {
+  0%, 100% { transform: rotate(-24deg) scale(.82); }
+  50% { transform: rotate(24deg) scale(1.08); }
 }
 @keyframes prism-light {
-  from { transform: translate3d(-15%, -15%, 0) scale(.88); }
-  to { transform: translate3d(18%, 20%, 0) scale(1.15); }
+  0%, 100% { transform: translate3d(14%, -12%, 0) scale(.82); }
+  50% { transform: translate3d(-14%, 12%, 0) scale(1.1); }
 }
+/* Fade the moving strokes before they reach the copy, even at large text sizes. */
+.prism-art {
+  mask-image: radial-gradient(ellipse 50% 12rem at 100% 14%, black 34%, transparent);
+}
+@media (min-width: 40rem) {
+  .prism-art {
+    mask-image: radial-gradient(ellipse 18rem 11rem at 93% 12%, black 54%, transparent);
+  }
+}
+.prism-lines { color: #0ca99980; }
+.dark .prism-lines { color: #70c7b981; }
+.prism-contour { transform-origin: 100px 100px; }
 .prism-hero::before {
   content: "";
   position: absolute;
   z-index: -2;
-  inset: -20% -10% 0 20%;
-  background: radial-gradient(closest-side, #60e4cc55, transparent);
+  inset: -25% -10% 0 25%;
+  background: radial-gradient(closest-side, #60e4cc66, transparent);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .prism-lines { animation: prism-flow 9s ease-in-out infinite alternate; }
-  .prism-hero::before { animation: prism-light 7s ease-in-out infinite alternate; }
+  /* Keep the pointer tilt independent of the looping transform and the fixed mask. */
+  .prism-lines {
+    animation: prism-flow 12s ease-in-out infinite;
+    translate: calc(var(--pointer-x, 0) * 1.65rem) calc(var(--pointer-y, 0) * 1.25rem);
+    rotate: calc(var(--pointer-x, 0) * 18deg);
+    transition: translate .65s ease-out, rotate .65s ease-out;
+  }
+  .prism-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: radial-gradient(circle 9rem, #40dbc650, transparent);
+    translate: calc(var(--pointer-x, 0) * 50%) calc(var(--pointer-y, 0) * 50%);
+    opacity: 0;
+    transition: opacity .35s ease-out, translate .55s ease-out;
+  }
+  .dark .prism-hero::after {
+    background: radial-gradient(circle 9rem, #65c7b521, transparent);
+  }
+  .prism-hero[data-tracking] .prism-lines { transition-duration: .22s; }
+  .prism-hero[data-tracking]::after { opacity: 1; transition-duration: .18s; }
+  .banner-off .prism-lines, .banner-off .prism-hero::after { transition: none; }
+  .prism-contour { animation: prism-unfold 6s ease-in-out infinite; }
+  .prism-hero::before { animation: prism-light 8s ease-in-out infinite; }
 }
-.banner-off .prism-lines, .banner-off .prism-hero::before { animation-play-state: paused; }
+.banner-off .prism-lines,
+.banner-off .prism-contour,
+.banner-off .prism-hero::before { animation-play-state: paused; }
 .motion-off .banner-control { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .banner-control { display: none; }
@@ -37,24 +79,24 @@
 @media screen {
   html.dark {
     color-scheme: dark;
-    --background: #0b151a;
-    --foreground: #edf6f6;
-    --card: #132329;
+    --background: #111213;
+    --foreground: #f3f3f1;
+    --card: #1c1d1f;
     --card-foreground: var(--foreground);
-    --popover: var(--card);
+    --popover: #252628;
     --popover-foreground: var(--foreground);
-    --primary: #62ded1;
-    --primary-foreground: #052b2b;
-    --secondary: #20363c;
-    --secondary-foreground: #c2efec;
-    --muted: #213238;
-    --muted-foreground: #bacdd0;
-    --accent: #173e41;
-    --accent-foreground: #d0f8f5;
-    --destructive: #ffaba1;
-    --border: #31474f;
-    --input: #78969c;
-    --ring: #5dd8ce;
+    --primary: #82cfc1;
+    --primary-foreground: #102421;
+    --secondary: #2b2d2f;
+    --secondary-foreground: var(--foreground);
+    --muted: #282a2c;
+    --muted-foreground: #b0b3b6;
+    --accent: #293533;
+    --accent-foreground: #cde7e2;
+    --destructive: #ff9b94;
+    --border: #343638;
+    --input: #7c8084;
+    --ring: #82cfc1;
     --tier-green-bg: #12352a;
     --tier-green-border: #427b61;
     --tier-green-fg: #aef3ca;
@@ -69,16 +111,26 @@
     --tier-uncertain-fg: #d4e1e8;
   }
   .dark .prism-hero {
-    background: linear-gradient(135deg, #103431, #112b31, #102127);
-    border-color: #265055;
-  }
-  .dark .prism-hero::before { opacity: .35; }
-  .dark .banner-control {
     background: var(--card);
-    border-color: var(--input);
+    border-color: transparent;
+    border-radius: 1.125rem;
+  }
+  .dark .prism-hero::before { opacity: .16; }
+  .dark .banner-control {
+    background: #17191bef;
+    border-color: var(--border);
+    color: var(--foreground);
   }
   .dark .banner-control:hover { background: var(--accent); }
-  .dark [role="switch"]:checked::before { background: var(--primary-foreground); }
+  .dark .settings-switch {
+    background: #55585c;
+    box-shadow: inset 0 0 0 1px #777a7d;
+  }
+  .dark .settings-switch:checked {
+    background: #168878;
+    box-shadow: none;
+  }
+  .dark .settings-switch::before { background: #fafaf9; }
 }
 
 /* Keep the logo on the same centerline on short and scrollable pages. */
@@ -115,4 +167,32 @@ html { scrollbar-gutter: stable; }
 @media (forced-colors: active) {
   .settings-switch { appearance: auto; }
   .settings-switch::before { display: none; }
+}
+
+/* Clip the reflection to the mark, with a glint centred on its four-point cutout. */
+.logo-shine::before, .logo-shine svg { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .logo-shine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url("/prism-p-transparent.svg") center / contain no-repeat;
+    background: linear-gradient(115deg, transparent 38%, #ffffff36 46%, #fffC 50%, #ffffff36 54%, transparent 62%)
+      100% 50% / 300% 100% no-repeat;
+    animation: logo-sweep 1s ease-in-out;
+  }
+  .logo-shine svg {
+    transform-origin: 52.17% 38.04%;
+    animation: logo-glint 1s ease-in-out;
+  }
+}
+@keyframes logo-sweep {
+  0% { opacity: 0; background-position: 100% 50%; }
+  30%, 70% { opacity: 1; }
+  100% { opacity: 0; background-position: 0% 50%; }
+}
+@keyframes logo-glint {
+  0%, 15% { opacity: 0; transform: scale(.3) rotate(-40deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(0deg); }
+  85%, 100% { opacity: 0; transform: scale(.3) rotate(40deg); }
 }

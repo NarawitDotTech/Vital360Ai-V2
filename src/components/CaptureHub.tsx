@@ -70,13 +70,13 @@ export function CaptureHub() {
             <Link href={`/${locale}/capture/${id}/`}
               className="group v-press flex h-full flex-col gap-2 rounded-2xl border bg-card p-3 text-foreground no-underline shadow-xs transition-colors hover:border-primary sm:p-5">
               <span className="flex items-center justify-between">
-                <span className="relative grid size-12 place-items-center rounded-2xl bg-accent text-primary motion-safe:transition-transform group-hover:rotate-6">
+                <span className="relative grid size-12 place-items-center rounded-2xl bg-accent text-primary dark:bg-transparent dark:justify-items-start motion-safe:transition-transform group-hover:rotate-6">
                   <Icon aria-hidden="true" className="size-6" />
                 </span>
-                <ChevronRight aria-hidden="true" className="size-5 text-primary"/>
+                <ChevronRight aria-hidden="true" className="size-5 text-primary dark:text-muted-foreground"/>
               </span>
               <span className="font-semibold leading-snug">{t.checkIn[id]}</span>
-              <span className="text-sm font-medium text-primary">{label}{(id === "resp" || id === "audio") && <span className="block font-semibold">{t.measurement.tag}</span>}</span>
+              <span className="text-sm font-medium text-primary dark:text-foreground">{label}{(id === "resp" || id === "audio") && <span className="block font-semibold">{t.measurement.tag}</span>}</span>
               <span className="text-sm text-muted-foreground">{hint}</span>
               {done.has(id) && <span className="flex items-center gap-1 text-sm font-semibold text-primary">
                 <CircleCheck aria-hidden="true" className="size-4" />{t.capture.done}

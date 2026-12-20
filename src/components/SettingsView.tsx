@@ -14,9 +14,9 @@ import { SelectField } from "./spots/SelectField";
 import { Button } from "./ui/button";
 
 function Group({icon: Icon, title, children}: {icon: LucideIcon; title: string; children: ReactNode}) {
-  return <section className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl border bg-card p-4 sm:p-6">
-    <h2 className="flex items-center gap-2 text-lg font-semibold text-primary">
-      <Icon aria-hidden="true" className="size-5 shrink-0" />{title}
+  return <section className="grid min-w-0 grid-cols-1 gap-4 rounded-3xl border bg-card dark:rounded-2xl dark:border-transparent p-4 sm:p-6">
+    <h2 className="flex items-center gap-2 text-lg font-semibold text-primary dark:text-foreground">
+      <Icon aria-hidden="true" className="size-5 shrink-0 dark:text-muted-foreground" />{title}
     </h2>
     {children}
   </section>;

@@ -34,15 +34,22 @@ test("banner pause persists, and device reduced motion takes priority", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en/");
   const art = page.locator(".prism-lines");
+  const contour = art.locator(".prism-contour").first();
   await expect(art).toHaveCSS("animation-name", "prism-flow");
+  await expect(contour).toHaveCSS("animation-name", "prism-unfold");
+  await expect.poll(async () => contour.evaluate(el => getComputedStyle(el).transform))
+    .not.toBe(await contour.evaluate(el => getComputedStyle(el).transform));
   await page.getByRole("button", { name: "Pause banner" }).click();
   await expect(art).toHaveCSS("animation-play-state", "paused");
+  await expect(contour).toHaveCSS("animation-play-state", "paused");
   await page.reload();
   await expect(art).toHaveCSS("animation-play-state", "paused");
+  await expect(contour).toHaveCSS("animation-play-state", "paused");
   await page.getByRole("button", { name: "Play banner" }).click();
   await expect(art).toHaveCSS("animation-play-state", "running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(art).toHaveCSS("animation-name", "none");
+  await expect(contour).toHaveCSS("animation-name", "none");
   await expect(page.locator(".banner-control")).toBeHidden();
 });
 
@@ -58,4 +65,37 @@ test("settings persist across routes and reloads", async ({ page }) => {
   await expect(page.locator(".banner-control")).toBeHidden();
   await page.waitForTimeout(800);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("banner follows the mouse, resets on exit and respects motion controls", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en/");
+  const hero = page.locator(".prism-hero");
+  const art = hero.locator(".prism-lines");
+  const title = hero.getByRole("heading");
+  const pause = hero.getByRole("button", { name: "Pause banner" });
+  await pause.hover();
+  await expect(hero).toHaveAttribute("data-tracking", "true");
+  const initial = await title.boundingBox();
+  const offset = () => art.evaluate(el => parseFloat(getComputedStyle(el).translate));
+  const glow = () => hero.evaluate(el => getComputedStyle(el, "::after").opacity);
+  await expect.poll(offset).toBeGreaterThan(0);
+  await hero.hover({ position: { x: 40, y: 100 } });
+  await expect.poll(offset).toBeLessThan(0);
+  await expect.poll(glow).toBe("1");
+  expect(await title.boundingBox()).toEqual(initial);
+  await page.mouse.move(0, 0);
+  await expect.poll(offset).toBe(0);
+  await expect.poll(glow).toBe("0");
+  await hero.dispatchEvent("pointermove", { pointerType: "touch" });
+  await expect(hero).not.toHaveAttribute("data-tracking");
+  await pause.click();
+  await hero.hover({ position: { x: 40, y: 100 } });
+  await expect(hero).not.toHaveAttribute("data-tracking");
+  await hero.getByRole("button", { name: "Play banner" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await hero.hover({ position: { x: 50, y: 80 } });
+  await expect(hero).not.toHaveAttribute("data-tracking");
+  await expect(art).toHaveCSS("translate", "none");
 });

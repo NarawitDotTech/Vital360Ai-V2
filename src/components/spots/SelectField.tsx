@@ -31,7 +31,7 @@ export function SelectField<T extends string | number>({
           const hit = options.find((o) => String(o.value) === e.target.value);
           if (hit) onChange(hit.value);
         }}
-        className="h-12 w-full min-w-0 appearance-none rounded-xl border border-input bg-background pl-3 pr-10 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring"
+        className="h-12 w-full min-w-0 appearance-none rounded-xl border border-input bg-background dark:rounded-lg dark:bg-muted dark:border-border dark:focus-visible:border-ring pl-3 pr-10 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring"
       >
         {options.map((o) => (
           <option key={String(o.value)} value={String(o.value)}>

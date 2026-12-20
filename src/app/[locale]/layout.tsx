@@ -1,4 +1,3 @@
-import { KEY_PREFIX } from "@/storage/db";
 import { ApplyPreferences } from "@/components/preferences";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import type { Metadata, Viewport } from "next";
@@ -53,12 +52,6 @@ export default async function LocaleLayout({ children, params }: Props) {
   const t = getDict(locale);
   return (
     <html lang={locale} className={fontVars} suppressHydrationWarning>
-      <head>
-        {/* Restore before first paint, including on a cold start. */}
-        <script dangerouslySetInnerHTML={{ __html:
-          `try{const p=JSON.parse(localStorage.getItem("${KEY_PREFIX}preferences")),r=document.documentElement.classList;if(p?.dark===true)r.add("dark");if(p?.large===true)r.add("large-text");if(p?.motion===false)r.add("motion-off");if(p?.banner===false)r.add("banner-off")}catch{}`
-        }} />
-      </head>
       <body>
         <a
           className="sr-only rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
@@ -68,7 +61,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         </a>
         <I18nProvider locale={locale} dict={t}>
           <ApplyPreferences />
-          <Header locale={locale} t={t} />
+          <Header />
           <main id="main" className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-10">
             <BackButton />
             {children}

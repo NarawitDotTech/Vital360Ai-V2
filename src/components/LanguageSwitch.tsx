@@ -15,7 +15,7 @@ export function LanguageSwitch() {
   const rest = pathname.replace(/^\/(th|en)(?=\/|$)/, "");
   const href = `/${other}${rest || "/"}`;
   return (
-    <Button asChild variant="outline" size="sm">
+    <Button asChild variant="outline" size="sm" className="dark:border-transparent dark:bg-transparent dark:text-muted-foreground dark:hover:bg-muted dark:hover:text-foreground">
       <Link
         href={href}
         onClick={() => updatePreferences({language: other})}

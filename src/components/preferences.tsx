@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useServerInsertedHTML } from "next/navigation";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { KEY_PREFIX } from "@/storage/db";
 import { DEFAULT_INTERVAL, INTERVALS, type IntervalWeeks } from "@/storage/spots";
 import type { RangeKey } from "./report";
@@ -64,14 +65,36 @@ export function usePreferences() {
   return parse(useSyncExternalStore(subscribe, snapshot, () => null));
 }
 
+// Run before paint on document loads only. Client-side locale changes reuse the document.
+const restorePreferences = `try {
+  const p = JSON.parse(localStorage.getItem(${JSON.stringify(KEY)}));
+  const root = document.documentElement.classList;
+  if (p?.dark === true) root.add("dark");
+  if (p?.large === true) root.add("large-text");
+  if (p?.motion === false) root.add("motion-off");
+  if (p?.banner === false) root.add("banner-off");
+} catch {}`;
+
 export function ApplyPreferences() {
-  const {dark, motion, banner, large} = usePreferences();
+  const inserted = useRef(false);
+  useServerInsertedHTML(() => {
+    if (inserted.current) return null;
+    inserted.current = true;
+    return <script id="prism-preferences" dangerouslySetInnerHTML={{ __html: restorePreferences }} />;
+  });
+
+  // Read storage directly so the default server snapshot never overwrites the restored classes.
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", dark);
-    root.classList.toggle("motion-off", !motion);
-    root.classList.toggle("banner-off", !banner);
-    root.classList.toggle("large-text", large);
-  }, [dark, motion, banner, large]);
+    function apply() {
+      const { dark, motion, banner, large } = getPreferences();
+      const root = document.documentElement.classList;
+      root.toggle("dark", dark);
+      root.toggle("motion-off", !motion);
+      root.toggle("banner-off", !banner);
+      root.toggle("large-text", large);
+    }
+    apply();
+    return subscribe(apply);
+  }, []);
   return null;
 }
